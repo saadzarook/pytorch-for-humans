@@ -32,3 +32,33 @@ export function computeRound(w: number, b: number, x = X, y = Y, lr = LR): Round
   const gw = g * x;
   return { z, p, e, L, g, gw, w2: w - lr * gw, b2: b - lr * g };
 }
+
+/**
+ * The "one knob, used twice" graph: p₁ = w·x₁, p₂ = w·x₂, L = (p₁ − y₁)² + (p₂ − y₂)².
+ * w feeds two branches, so its gradient is the SUM of what each branch sends back.
+ */
+export const SHARED = cfg.shared;
+
+export interface SharedRound {
+  /** forward, one entry per branch */
+  p: [number, number];
+  e: [number, number];
+  l: [number, number];
+  L: number;
+  /** backward: ∂L/∂pᵢ = 2eᵢ, and each branch's blame for w = ∂L/∂pᵢ · xᵢ */
+  gp: [number, number];
+  blame: [number, number];
+  /** ∂L/∂w = blame₁ + blame₂ */
+  gw: number;
+  w2: number;
+}
+
+export function computeSharedRound(w: number, x = SHARED.x, y = SHARED.y, lr = SHARED.lr): SharedRound {
+  const p: [number, number] = [w * x[0], w * x[1]];
+  const e: [number, number] = [p[0] - y[0], p[1] - y[1]];
+  const l: [number, number] = [e[0] * e[0], e[1] * e[1]];
+  const gp: [number, number] = [2 * e[0], 2 * e[1]];
+  const blame: [number, number] = [gp[0] * x[0], gp[1] * x[1]];
+  const gw = blame[0] + blame[1];
+  return { p, e, l, L: l[0] + l[1], gp, blame, gw, w2: w - lr * gw };
+}

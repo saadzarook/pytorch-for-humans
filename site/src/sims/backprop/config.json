@@ -9,6 +9,21 @@
   },
   "autoMs": 3200,
   "skipRounds": 10,
+  "shared": {
+    "$comment": "The 'one knob, used twice' graph: p = w*x for two data points, L = L1 + L2.",
+    "x": [
+      1,
+      2
+    ],
+    "y": [
+      3,
+      5
+    ],
+    "lr": 0.05,
+    "start": {
+      "w": 1
+    }
+  },
   "claims": [
     {
       "id": "start-too-low",
@@ -24,6 +39,31 @@
       "id": "loss-keeps-shrinking",
       "says": "it keeps shrinking as the prediction closes in on 7",
       "check": "all(later < earlier for earlier, later in zip(lossByRound, lossByRound[1:]))"
+    },
+    {
+      "id": "shared-blame-adds",
+      "says": "A knob used twice gets blamed twice, and the two amounts are added",
+      "check": "all(abs(r['blames'][0] + r['blames'][1] - r['w_grad']) < 1e-9 for r in shared['rounds'])"
+    },
+    {
+      "id": "shared-start-agree",
+      "says": "Both branches agree: w is too low.",
+      "check": "shared['rounds'][0]['blames'][0] < 0 and shared['rounds'][0]['blames'][1] < 0"
+    },
+    {
+      "id": "shared-loss-keeps-shrinking",
+      "says": "Loss went from … to … (after skipping ahead)",
+      "check": "all(later['loss'] < earlier['loss'] for earlier, later in zip(shared['rounds'], shared['rounds'][1:]))"
+    },
+    {
+      "id": "shared-cannot-reach-zero",
+      "says": "It can't reach 0: one knob can't fit both points exactly.",
+      "check": "shared['minLoss'] > 0.1 and shared['rounds'][-1]['loss'] >= shared['minLoss']"
+    },
+    {
+      "id": "shared-blames-cancel",
+      "says": "the two branches now pull in opposite directions and nearly cancel",
+      "check": "shared['afterSkip']['blames'][0] * shared['afterSkip']['blames'][1] < 0 and abs(shared['afterSkip']['w_grad']) < 0.05"
     }
   ]
 }

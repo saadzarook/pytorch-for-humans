@@ -129,6 +129,32 @@ def backprop_round(w: float, b: float, cfg: dict) -> dict:
     return {"w": w, "b": b, "loss": loss.item(), "w_grad": wt.grad.item(), "b_grad": bt.grad.item(), "w2": w2, "b2": b2}
 
 
+def backprop_shared_round(w: float, cfg: dict) -> dict:
+    """loss = (w*x1 - y1)**2 + (w*x2 - y2)**2: one knob used in two branches.
+
+    `blames` is each branch's own contribution to w.grad (autograd on that branch's
+    loss alone); `w_grad` is what loss.backward() leaves in w.grad for the whole graph.
+    """
+    sh = cfg["shared"]
+    wt = torch.tensor(w, dtype=DTYPE, requires_grad=True)
+    preds = [wt * x for x in sh["x"]]
+    branch_losses = [(p - y) ** 2 for p, y in zip(preds, sh["y"])]
+    loss = branch_losses[0] + branch_losses[1]
+    blames = [torch.autograd.grad(bl, wt, retain_graph=True)[0].item() for bl in branch_losses]
+    loss.backward()
+    with torch.no_grad():
+        w2 = (wt - sh["lr"] * wt.grad).item()
+    return {
+        "w": w,
+        "preds": [p.item() for p in preds],
+        "branch_losses": [bl.item() for bl in branch_losses],
+        "loss": loss.item(),
+        "blames": blames,
+        "w_grad": wt.grad.item(),
+        "w2": w2,
+    }
+
+
 # ------------------------------------------------------------------ convolution
 def conv_image(cfg: dict) -> torch.Tensor:
     return torch.tensor([[1.0 if ch == "#" else 0.0 for ch in row] for row in cfg["imageRows"]], dtype=DTYPE)
