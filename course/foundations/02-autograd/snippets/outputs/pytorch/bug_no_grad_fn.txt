@@ -1,0 +1,2 @@
+RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
+w.requires_grad = False | loss.grad_fn = None

@@ -11,16 +11,16 @@ ordering (URLs drop the `NN-` prefix), so reordering later is cheap.
 | # | Lesson | Tier | Status | Sims |
 | --- | --- | --- | --- | --- |
 | 1 | Gradient descent | Foundations | ✅ Published | ball, contour, optimizer race (all built) |
-| 2 | Autograd | Foundations | ⏭️ **Next** | backprop (built) |
-| 3 | Tensors & shapes | Foundations | Planned | reshape (new) |
+| 2 | Autograd | Foundations | ✅ Written (Kaggle push pending) | backprop, both graphs (built) |
+| 3 | Tensors & shapes | Foundations | ⏭️ **Next** | reshape (new) |
 | 4 | Broadcasting & matmul | Foundations | Planned | broadcasting (new), matmul (new) |
 | 5 | Linear regression, properly | Foundations | Planned | drag-the-points (new), contour (reuse) |
 | 6 | Mini-batches & the training loop | Foundations | Planned | contour with batch size (extend) |
 | 7 | Your first neural network | Foundations | Planned | neural network (built) |
 | 8 | Overfitting & validation | Foundations | Planned | polynomial degree (new) |
 
-Three sims are already built, tested against PyTorch and sitting in the gallery waiting for their
-lesson: **backprop** (lesson 2), **neural network** (lesson 7), **convolution** (Intermediate, CNNs).
+Two sims are already built, tested against PyTorch and sitting in the gallery waiting for their
+lesson: **neural network** (lesson 7) and **convolution** (Intermediate, CNNs).
 
 ### Promises lesson 1 already made
 
@@ -32,11 +32,11 @@ Each of these has to be paid off, and lesson 1 should link to the lesson that do
 | "Later you'll make this automatic, with *epochs* and *early stopping*" | 6 (epochs), 8 (early stopping) |
 | "Mini-batches get their own lesson" | 6 |
 | `nn.Linear` sneak peek: "You'll meet this properly in a later lesson" | 5 |
-| `zero_grad()`: "adding is genuinely useful for some advanced tricks" | 2 |
+| `zero_grad()`: "adding is genuinely useful" | 2 ✅ |
 
 ## 0. Before starting lesson 2
 
-- [ ] **Fix the red CI on `main`.** The last "Test code & notebooks" run (commit `a93deca`) ended
+- [x] **Fix the red CI on `main`.** The last "Test code & notebooks" run (commit `a93deca`) ended
       `26 passed, 2 failed`: `site/src/sims/neural-network/golden.py` and
       `site/src/sims/optimizer-race/golden.py` produce a `golden.json` on Linux that differs from
       the one committed from Windows. Fix: make the staleness check in `scripts/test_snippets.py`
@@ -44,7 +44,7 @@ Each of these has to be paid off, and lesson 1 should link to the lesson that do
       every new sim will hit the same thing.
 - [ ] Finish `docs/LAUNCH.md` section 3 (first private Kaggle push) for lesson 1, so the Kaggle
       path is proven before a second notebook depends on it.
-- [ ] Change the README's "Add a lesson" example from `foundations 2 "Tensors"` to match this
+- [x] Change the README's "Add a lesson" example from `foundations 2 "Tensors"` to match this
       roadmap.
 
 ## Definition of done (every lesson)
@@ -72,32 +72,34 @@ Each of these has to be paid off, and lesson 1 should link to the lesson that do
 
 ## Foundations
 
-### 2. Autograd (next)
+### 2. Autograd (written)
 
 **Question it answers:** lesson 1's slope formulas were worked out by hand for a straight line.
 How does `loss.backward()` get them for *any* model? Scalars only; no tensor shapes yet.
 
-- [ ] §1 Why: change the pizza model slightly (say, add a squared term) and the hand-derived
+- [x] §1 Why: change the pizza model slightly (say, add a squared term) and the hand-derived
       formulas are useless. Nobody does this by hand for a million knobs.
-- [ ] §2 Analogy: the chain of blame (matches the sim's name). Each step asks "if I wiggled up a
+- [x] §2 Analogy: the chain of blame (matches the sim's name). Each step asks "if I wiggled up a
       bit, how much would the loss change?" and passes the answer back. Chain rule = multiplying
       the blame along the chain, introduced through nudging, as in lesson 1.
-- [ ] §3 Sim: embed the existing `Backprop` sim (forward, backward, update on one neuron).
-- [ ] §3 Extend the `Backprop` sim with a **value used twice** case, so gradients visibly
+- [x] §3 Sim: embed the existing `Backprop` sim (forward, backward, update on one neuron).
+- [x] §3 Extend the `Backprop` sim with a **value used twice** case, so gradients visibly
       *add*. This is the honest explanation for why `.grad` accumulates. Needs new narration,
       claims in `config.json`, golden values, a Vitest case and a narration snapshot.
-- [ ] §4 From scratch: a tiny `Value` class (micrograd style) in pure Python: `+`, `*`, a
-      `backward()` that walks the graph in reverse. Check it against the nudging trick from
-      lesson 1, then run lesson 1's pizza training loop on it.
-- [ ] §5 PyTorch: the graph is built as you compute (`grad_fn`), leaf vs non-leaf, `backward()`,
+- [x] §4 From scratch: a tiny `Value` class (micrograd style) in pure Python: `+`, `*`, `**`, a
+      `backward()` that walks the graph in reverse. It reproduces both sims, then runs lesson 1's
+      pizza training loop and prints the same numbers step for step.
+- [x] §5 PyTorch: the graph is built as you compute (`grad_fn`), leaf vs non-leaf, `backward()`,
       `torch.no_grad()`, `.detach()`. Same numbers as the from-scratch class.
-- [ ] §6 Broken (use the real error text from generated outputs): calling `backward()` twice on
-      the same graph; `.grad` is `None` on a non-leaf; "does not require grad"; calling `.numpy()`
-      on a tracked tensor; forgetting `zero_grad()`, now explained properly.
-- [ ] §7 Challenge: add one new operation (for example `tanh` or `**`) to the `Value` class; the
-      checker compares its gradient with nudging.
-- [ ] Housekeeping: gallery page 02 and index point here; lesson 1 §5 links here from the
+- [x] §6 Broken (real error text from generated outputs): calling `backward()` twice on the same
+      graph; `.grad` is `None` on a non-leaf; "does not require grad"; calling `.numpy()` on a
+      tracked tensor; forgetting `zero_grad()`, now explained properly; keeping loss tensors.
+- [x] §7 Challenge: add `tanh` to the `Value` class; the checker compares its gradient with
+      nudging.
+- [x] Housekeeping: gallery page 02 and index point here; lesson 1 §5 links here from the
       autograd paragraph.
+- [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public
+      (`docs/LAUNCH.md` section 3, with `02-autograd` in place of `01-gradient-descent`).
 
 ### 3. Tensors & shapes
 

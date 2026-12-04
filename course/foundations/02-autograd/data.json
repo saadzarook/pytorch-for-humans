@@ -1,0 +1,109 @@
+{
+  "$comment": "Single source of truth for this lesson's data and for every claim its prose makes. facts.py computes; the claims below decide (scripts/test_snippets.py).",
+  "delivery": {
+    "x": [
+      0.5,
+      0.8,
+      1.0,
+      1.3,
+      1.5,
+      1.9,
+      2.2,
+      2.5,
+      2.8,
+      3.0,
+      3.3,
+      3.6
+    ],
+    "y": [
+      11.7,
+      11.2,
+      13.5,
+      13.0,
+      16.4,
+      17.8,
+      18.4,
+      21.9,
+      20.9,
+      23.2,
+      25.3,
+      24.7
+    ],
+    "xName": "distance",
+    "yName": "minutes"
+  },
+  "errors": {
+    "$comment": "The error text section 6 quotes. facts.py checks each one really appears in the generated output of its snippet.",
+    "backwardTwice": "Trying to backward through the graph a second time",
+    "noGradFn": "element 0 of tensors does not require grad and does not have a grad_fn",
+    "numpy": "Can't call numpy() on Tensor that requires grad",
+    "nonLeaf": "The .grad attribute of a Tensor that is not a leaf Tensor is being accessed"
+  },
+  "claims": [
+    {
+      "id": "data-copies-match",
+      "says": "(every hard-coded copy of the pizza data in the snippets and notebook matches data.json, and data.json matches lesson 1)",
+      "check": "evidence['dataCopyProblems'] == [] and evidence['deliveryMatchesLesson1']"
+    },
+    {
+      "id": "nudging-bill",
+      "says": "3 knobs cost 6 loss computations: two per knob",
+      "check": "evidence['nudgingCalls'] == 2 * evidence['nudgingKnobs'] == 6"
+    },
+    {
+      "id": "chain-rule-matches-sim",
+      "says": "The chain rule gives -18 and -9, the numbers the sim arrives at",
+      "check": "evidence['chainRule'] == evidence['chainNudging'] == [sim['wGradValue'], sim['bGradValue']]"
+    },
+    {
+      "id": "value-class-matches-sims",
+      "says": "Our Value class gets the same numbers as both sims",
+      "check": "evidence['valueOneNeuron'] == [sim['lossValue'], sim['wGradValue'], sim['bGradValue']] and evidence['valueUsedTwice'] == [sim['sharedLossValue'], sim['sharedGradValue']]"
+    },
+    {
+      "id": "overwrite-bug-loses-a-branch",
+      "says": "Change += to = and the one-neuron answer survives, but only one branch's blame survives in 'used twice'",
+      "check": "evidence['overwriteGradValue'] in sim['blameValues'] and evidence['overwriteGradValue'] != sim['sharedGradValue'] and evidence['overwriteKeepsOneNeuron']"
+    },
+    {
+      "id": "value-training-matches-lesson-1",
+      "says": "Step for step, the same numbers as lesson 1's hand-written formulas",
+      "check": "evidence['trainLinesMissingFromLesson1'] == [] and evidence['trainStepLines'] == 8"
+    },
+    {
+      "id": "value-training-reaches-best-fit",
+      "says": "Learned: the exact least-squares line",
+      "check": "evidence['trainLearnedLine'] == 'Learned: delivery takes ' + bestFit['b'] + ' min + ' + bestFit['w'] + ' min per km'"
+    },
+    {
+      "id": "torch-matches-value-class",
+      "says": "PyTorch prints exactly what our Value class printed",
+      "check": "evidence['torchSameNumbers'] == evidence['valueLines']"
+    },
+    {
+      "id": "graph-trail",
+      "says": "Pow, Sub, Add, Mul, then AccumulateGrad: the sim's backward steps, in order",
+      "check": "evidence['graphTrail'] == ['PowBackward0', 'SubBackward0', 'AddBackward0', 'MulBackward0', 'AccumulateGrad']"
+    },
+    {
+      "id": "autograd-matches-nudging",
+      "says": "One backward pass gives the same three slopes as six loss computations (to within 32-bit rounding)",
+      "check": "evidence['anyModelMaxDiff'] < 0.005"
+    },
+    {
+      "id": "accumulate-adds",
+      "says": "After the first backward w.grad is one branch's blame; after the second it is the sum; zero_ wipes it",
+      "check": "evidence['accumulate'] == [sim['blameValues'][0], sim['sharedGradValue'], 0.0]"
+    },
+    {
+      "id": "error-messages-are-real",
+      "says": "(every error message section 6 quotes appears in real PyTorch output, and the headings quote it word for word)",
+      "check": "evidence['errorPhrasesMissing'] == [] and evidence['errorPhrasesNotInLesson'] == []"
+    },
+    {
+      "id": "nonleaf-grad-is-none",
+      "says": "p.grad is None for an in-between value",
+      "check": "evidence['nonLeafGradIsNone']"
+    }
+  ]
+}

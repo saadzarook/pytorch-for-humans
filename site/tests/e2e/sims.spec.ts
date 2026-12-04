@@ -18,6 +18,7 @@ import {
 } from './helpers';
 
 const LESSON = '/foundations/gradient-descent/';
+const AUTOGRAD = '/foundations/autograd/';
 
 test.describe('lesson page sims', () => {
   test('sims mount lazily: none is ready before it scrolls into view', async ({ page }) => {
@@ -136,6 +137,21 @@ test.describe('lesson page sims', () => {
   });
 });
 
+test.describe('autograd lesson sims', () => {
+  test('both backprop graphs are on the page and step independently', async ({ page }) => {
+    await page.goto(AUTOGRAD);
+    await expect(page.getByRole('region', { name: /: interactive simulation$/ })).toHaveCount(2);
+    const chain = await ready(sim(page, 'Backprop as a chain of blame'));
+    const shared = await ready(sim(page, 'One knob, used twice'));
+    await button(chain, /^Next/).click();
+    expect(await narration(chain)).toMatch(/Forward 1 of 4/);
+    expect(await narration(shared)).toMatch(/Round 1 · setup.*used twice/);
+    await button(shared, /^Next/).click();
+    expect(await narration(shared)).toMatch(/Forward 1 of 3/);
+    expect(await narration(chain)).toMatch(/Forward 1 of 4/);
+  });
+});
+
 test.describe('gallery sims', () => {
   test('backprop: Back/Next walk the round, keys work, numbers match autograd', async ({ page }) => {
     await page.goto('/gallery/backprop/');
@@ -228,7 +244,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

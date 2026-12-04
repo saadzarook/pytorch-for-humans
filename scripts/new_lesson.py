@@ -1,10 +1,10 @@
 """Scaffold a new lesson from templates/lesson/.
 
-    python scripts/new_lesson.py foundations 2 "Tensors" [--slug tensors]
+    python scripts/new_lesson.py foundations 3 "Tensors" [--slug tensors]
 
-creates course/foundations/02-tensors/ with lesson.mdx, notebook.py,
+creates course/foundations/03-tensors/ with lesson.mdx, notebook.py,
 kernel-metadata.json and runnable stub snippets. The lesson then appears in
-the sidebar automatically (ordered by the 02- prefix) at /foundations/tensors/.
+the sidebar automatically (ordered by the 03- prefix) at /foundations/tensors/.
 """
 
 from __future__ import annotations
@@ -36,6 +36,8 @@ def slugify(text: str) -> str:
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):  # the checklist has "→" in it; cp1252 consoles can't print that
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("tier", choices=TIERS)
     parser.add_argument("number", type=int, help="position within the course, e.g. 2")

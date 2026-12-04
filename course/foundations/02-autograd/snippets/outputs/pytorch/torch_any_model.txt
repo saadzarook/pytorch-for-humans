@@ -1,0 +1,3 @@
+slope for a =  -43.702
+slope for w =  -17.965
+slope for b =   -9.032

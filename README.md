@@ -37,6 +37,7 @@ site/                           Astro + Starlight app (MIT)
   src/components/lesson/        Analogy, Meme, TLDR, NotebookLinks
 templates/lesson/               starting point for new lessons
 docs/SIM_STANDARD.md            the rules every course sim follows (+ pre-merge checklist)
+docs/ROADMAP.md                 which lessons come next, and what "done" means for each
 scripts/
   new_lesson.py                 scaffold a lesson from the template
   test_snippets.py              run snippets, facts.py and sim golden.py; fail if generated files are stale
@@ -126,11 +127,11 @@ of the site.
 ## Add a lesson
 
 ```bash
-python scripts/new_lesson.py foundations 2 "Tensors"
+python scripts/new_lesson.py foundations 3 "Tensors"
 ```
 
-This creates `course/foundations/02-tensors/` from `templates/lesson/`. The lesson appears in the
-sidebar automatically (ordered by the `02-` prefix) at `/foundations/tensors/`. Fill in the TODOs,
+This creates `course/foundations/03-tensors/` from `templates/lesson/`. The lesson appears in the
+sidebar automatically (ordered by the `03-` prefix) at `/foundations/tensors/`. Fill in the TODOs,
 keep the 8-section structure (see the "How lessons work" page), and run the tests.
 
 Rules that keep the course trustworthy:

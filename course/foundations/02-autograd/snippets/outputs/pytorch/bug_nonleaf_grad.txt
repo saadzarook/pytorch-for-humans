@@ -1,0 +1,5 @@
+w.grad = tensor(-12.)
+p.grad = None
+UserWarning: The .grad attribute of a Tensor that is not a leaf Tensor is being accessed.
+
+with p.retain_grad():  p.grad = tensor(-6.)
