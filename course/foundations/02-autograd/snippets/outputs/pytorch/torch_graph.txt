@@ -1,0 +1,8 @@
+PowBackward0
+SubBackward0
+AddBackward0
+MulBackward0
+AccumulateGrad
+
+w is a leaf (a knob we made ourselves): True | w.grad_fn = None
+loss is a leaf: False

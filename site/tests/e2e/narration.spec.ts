@@ -101,6 +101,24 @@ test('narration: backprop', async ({ page }) => {
   compare('backprop', { 'round 1, round 2 setup, skip': seq });
 });
 
+test('narration: backprop (one knob, used twice)', async ({ page }) => {
+  await page.goto('/gallery/backprop/');
+  const bp = await ready(sim(page, 'One knob, used twice'));
+  const seq = [await narration(bp)];
+  for (let i = 0; i < 10; i++) {
+    await button(bp, /^(Next|Apply update)/).click();
+    seq.push(await narration(bp));
+  }
+  await button(bp, /Skip 10 rounds/).click();
+  seq.push(await narration(bp));
+  // After skipping, the two branches disagree: walk to the step where their blames meet.
+  for (let i = 0; i < 8; i++) await button(bp, /^(Next|Apply update)/).click();
+  seq.push(await narration(bp));
+  await button(bp, /^(Next|Apply update)/).click();
+  seq.push(await narration(bp));
+  compare('backprop-shared', { 'round 1, round 2 setup, skip, blames cancel': seq });
+});
+
 test('narration: convolution (every preset kernel)', async ({ page }) => {
   await page.goto('/gallery/convolution/');
   const cv = await ready(sim(page, 'Convolution, one window at a time'));

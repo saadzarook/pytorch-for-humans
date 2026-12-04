@@ -285,7 +285,7 @@ And the learned line matches NumPy's exact answer: about **{facts.bestFit.bShort
 
 ## 5. 🔥 The PyTorch way
 
-Our slope formulas came from a bit of calculus on a straight line. For a neural network with millions of knobs, nobody writes those by hand. PyTorch does it for you. That feature is called **autograd** (automatic gradients).
+Our slope formulas came from a bit of calculus on a straight line. For a neural network with millions of knobs, nobody writes those by hand. PyTorch does it for you. That feature is called **autograd** (automatic gradients), and [lesson 2](../autograd/) shows exactly how it works.
 
 Here's the cheat sheet. Four lines carry the whole lesson:
 
@@ -404,7 +404,7 @@ PyTorch **adds** each new gradient to whatever's already in `.grad`, so it won't
 
 It's like a shopping cart you never empty: every trip's items get added on top of the last. Your steps get bigger and more wrong as training goes on.
 
-(Why does PyTorch add instead of replace? Because adding is genuinely useful for some advanced tricks. Just remember: **`zero_grad()` every step.**)
+(Why does PyTorch add instead of replace? Because adding is genuinely useful, and [lesson 2](../autograd/) shows why. For now, just remember: **`zero_grad()` every step.**)
 
 ### 🚫 `RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.`
 
@@ -568,6 +568,8 @@ It's the same three steps as the pizza example. The slope for `w` is the average
 - **PyTorch loop:** `zero_grad()` → compute loss → `backward()` → `step()`. Every. Single. Time.
 
 </TLDR>
+
+**Next up:** [Autograd](../autograd/). What is `loss.backward()` actually doing?
 
 ## 📚 Further reading
 

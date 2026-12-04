@@ -1,0 +1,2 @@
+one neuron:  loss = 20.25,  w.grad = -18.0,  b.grad = -9.0
+used twice:  loss = 13.0,  w.grad = -16.0

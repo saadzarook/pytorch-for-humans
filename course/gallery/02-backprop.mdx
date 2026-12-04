@@ -10,8 +10,14 @@ import Backprop from '~/sims/backprop/Backprop.astro';
 
 <Backprop />
 
+## One knob, used twice
+
+In the graph above, every knob has exactly one path to the loss. Real models reuse their knobs all the time: the same `w` is used for every data point. Here is the smallest version of that, with two data points. When the backward pass reaches `w` from two branches, the two gradients are **added**.
+
+<Backprop graph="shared" />
+
 <Aside type="note" title="Which lesson is this from?">
-The upcoming **Autograd** lesson (Foundations). It builds directly on [Gradient descent](../../foundations/gradient-descent/), where `loss.backward()` first appears.
+[Autograd](../../foundations/autograd/) (Foundations, lesson 2), section 3. The lesson then builds this exact machinery in about 60 lines of Python, and its notebook runs the same numbers in real PyTorch.
 </Aside>
 
-**How we know it's right:** the loss, `w.grad`, `b.grad` and the updated knobs match real PyTorch autograd for several starting values, and for every round of the "Skip 10 rounds" path.
+**How we know it's right:** the loss, `w.grad`, `b.grad` and the updated knobs match real PyTorch autograd for several starting values, and for every round of the "Skip 10 rounds" path. In the second graph, each branch's share of the blame is computed by autograd on that branch alone, and the tests check that the two shares add up to exactly what `loss.backward()` leaves in `w.grad`.

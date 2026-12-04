@@ -1,0 +1,6 @@
+slope for a =  -43.702
+slope for w =  -17.964
+slope for b =   -9.032
+
+3 knobs cost 6 loss computations. For ONE step of gradient descent.
+A model with 1,000,000,000 knobs would cost 2,000,000,000 of them. Per step.

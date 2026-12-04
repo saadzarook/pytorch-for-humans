@@ -1,0 +1,3 @@
+after loss1.backward():  w.grad = -4.0
+after loss2.backward():  w.grad = -16.0
+after w.grad.zero_():    w.grad = 0.0

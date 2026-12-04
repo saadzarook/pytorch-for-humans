@@ -1,6 +1,8 @@
 ---
 /**
  * <Backprop />: backprop as a chain of blame, one narrated step at a time.
+ * <Backprop graph="shared" />: the same walk-through on a graph where one knob is
+ * used twice, so its gradient is the sum of two branches.
  * Ported from reference/ml-sim-lab.html; numbers checked against torch autograd.
  */
 import SimShell from '../kit/SimShell.astro';
@@ -8,39 +10,61 @@ import StepControls from '../kit/StepControls.astro';
 import cfg from './config.json';
 
 interface Props {
+  graph?: 'chain' | 'shared';
   title?: string;
 }
-const { title = 'Backprop as a chain of blame' } = Astro.props;
+const { graph = 'chain' } = Astro.props;
+const shared = graph === 'shared';
+const { title = shared ? 'One knob, used twice' : 'Backprop as a chain of blame' } = Astro.props;
+const sh = cfg.shared;
+const graphLabel = shared
+  ? 'Computation graph: the knob w feeds two multiply nodes, one with x1 and one with x2. Each prediction is scored, and the two scores are added to produce the loss L'
+  : 'Computation graph: x and w feed a multiply node, then plus b, minus y, then squared to produce the loss L';
 ---
 
-<SimShell sim="backprop" title={title} keys={{ toggle: 'auto-play', next: 'next', back: 'back' }}>
-  <p slot="intro" class="sim-intro">
-    A one-neuron model learns to output <b>{cfg.y}</b> when it sees <b>{cfg.x}</b>. Press <b>Next</b> to
-    walk through one full training round: the forward pass, then the backward pass, then the update.
-    Every step shows the actual arithmetic.
-  </p>
+<SimShell sim="backprop" title={title} options={{ graph }} keys={{ toggle: 'auto-play', next: 'next', back: 'back' }}>
+  {
+    shared ? (
+      <p slot="intro" class="sim-intro">
+        One knob, <b>two</b> data points: the model should output <b>{sh.y[0]}</b> for x = <b>{sh.x[0]}</b> and{' '}
+        <b>{sh.y[1]}</b> for x = <b>{sh.x[1]}</b>. Press <b>Next</b> and watch the backward pass arrive at{' '}
+        <b>w</b> from two directions.
+      </p>
+    ) : (
+      <p slot="intro" class="sim-intro">
+        A one-neuron model learns to output <b>{cfg.y}</b> when it sees <b>{cfg.x}</b>. Press <b>Next</b> to
+        walk through one full training round: the forward pass, then the backward pass, then the update.
+        Every step shows the actual arithmetic.
+      </p>
+    )
+  }
   <div class="bp-scroll">
-    <svg
-      class="bp-graph"
-      data-part="graph"
-      viewBox="0 0 760 390"
-      tabindex="0"
-      role="img"
-      aria-label="Computation graph: x and w feed a multiply node, then plus b, minus y, then squared to produce the loss L"
-    ></svg>
+    <svg class="bp-graph" data-part="graph" viewBox="0 0 760 390" tabindex="0" role="img" aria-label={graphLabel}></svg>
   </div>
   <StepControls>
     <span class="bp-spacer"></span>
     <button type="button" class="pfh-btn" data-part="skip">Skip {cfg.skipRounds} rounds</button>
     <button type="button" class="pfh-btn" data-part="reset">↺ Reset</button>
   </StepControls>
-  <div class="bp-code" data-part="code" aria-label="Equivalent PyTorch code">
-    <div>loss = (w * x + b - y) ** 2           <span class="c"># forward: compute + record the graph</span></div>
-    <div>loss.backward()                       <span class="c"># backward: fills w.grad and b.grad</span></div>
-    <div>with torch.no_grad():</div>
-    <div>    w -= lr * w.grad; b -= lr * b.grad   <span class="c"># update, lr = {cfg.lr}</span></div>
-    <div>w.grad.zero_(); b.grad.zero_()        <span class="c"># reset, or the next round's grads pile on top</span></div>
-  </div>
+  {
+    shared ? (
+      <div class="bp-code" data-part="code" aria-label="Equivalent PyTorch code">
+        <div>loss = (w * x1 - y1) ** 2 + (w * x2 - y2) ** 2   <span class="c"># forward: w is used twice</span></div>
+        <div>loss.backward()                                  <span class="c"># backward: both branches add into w.grad</span></div>
+        <div>with torch.no_grad():</div>
+        <div>    w -= lr * w.grad                             <span class="c"># update, lr = {sh.lr}</span></div>
+        <div>w.grad.zero_()                                   <span class="c"># reset, or the next round's blame piles on top</span></div>
+      </div>
+    ) : (
+      <div class="bp-code" data-part="code" aria-label="Equivalent PyTorch code">
+        <div>loss = (w * x + b - y) ** 2           <span class="c"># forward: compute + record the graph</span></div>
+        <div>loss.backward()                       <span class="c"># backward: fills w.grad and b.grad</span></div>
+        <div>with torch.no_grad():</div>
+        <div>    w -= lr * w.grad; b -= lr * b.grad   <span class="c"># update, lr = {cfg.lr}</span></div>
+        <div>w.grad.zero_(); b.grad.zero_()        <span class="c"># reset, or the next round's grads pile on top</span></div>
+      </div>
+    )
+  }
   <div class="sim-readout" data-part="readout"></div>
 </SimShell>
 
@@ -90,6 +114,9 @@ const { title = 'Backprop as a chain of blame' } = Astro.props;
     font-size: 20px;
     text-anchor: middle;
     dominant-baseline: central;
+  }
+  .bp-graph :global(.lbl-sm) {
+    font-size: 16px;
   }
   .bp-graph :global(.val) {
     fill: var(--sim-amber);

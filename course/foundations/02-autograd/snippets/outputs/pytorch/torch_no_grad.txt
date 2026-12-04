@@ -1,0 +1,4 @@
+tracked:    requires_grad = True | made by MulBackward0
+untracked:  requires_grad = False | made by None
+detached:   requires_grad = False
+item:       6.0 float

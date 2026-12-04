@@ -18,6 +18,7 @@ import {
 } from './helpers';
 
 const LESSON = '/foundations/gradient-descent/';
+const AUTOGRAD = '/foundations/autograd/';
 
 test.describe('lesson page sims', () => {
   test('sims mount lazily: none is ready before it scrolls into view', async ({ page }) => {
@@ -136,6 +137,21 @@ test.describe('lesson page sims', () => {
   });
 });
 
+test.describe('autograd lesson sims', () => {
+  test('both backprop graphs are on the page and step independently', async ({ page }) => {
+    await page.goto(AUTOGRAD);
+    await expect(page.getByRole('region', { name: /: interactive simulation$/ })).toHaveCount(2);
+    const chain = await ready(sim(page, 'Backprop as a chain of blame'));
+    const shared = await ready(sim(page, 'One knob, used twice'));
+    await button(chain, /^Next/).click();
+    expect(await narration(chain)).toMatch(/Forward 1 of 4/);
+    expect(await narration(shared)).toMatch(/Round 1 · setup.*used twice/);
+    await button(shared, /^Next/).click();
+    expect(await narration(shared)).toMatch(/Forward 1 of 3/);
+    expect(await narration(chain)).toMatch(/Forward 1 of 4/);
+  });
+});
+
 test.describe('gallery sims', () => {
   test('backprop: Back/Next walk the round, keys work, numbers match autograd', async ({ page }) => {
     await page.goto('/gallery/backprop/');
@@ -158,6 +174,28 @@ test.describe('gallery sims', () => {
 
     await button(bp, /Skip 10 rounds/).click();
     expect(await narration(bp)).toMatch(/Skipped ahead 10 rounds/);
+  });
+
+  test('backprop (one knob, used twice): the two branches add into w.grad', async ({ page }) => {
+    await page.goto('/gallery/backprop/');
+    const bp = await ready(sim(page, 'One knob, used twice'));
+    await expect(bp.getByText('step 1 of 10')).toBeVisible();
+    const graph = bp.getByRole('img', { name: /Computation graph/ });
+    for (let i = 0; i < 7; i++) await button(bp, /^Next/).click();
+    expect(await narration(bp)).toMatch(/Backward 4 of 5.*so far/);
+    await expect(graph).toContainText('so far: -4.00');
+    await button(bp, /^Next/).click();
+    expect(await narration(bp)).toMatch(/Backward 5 of 5.*\(-4\.00\) \+ \(-12\.00\) = -16\.00/); // facts.json shared.startBlames / startGrad
+    await expect(graph).toContainText('∂L/∂w = -16.00');
+    await expect(graph).not.toContainText('so far');
+
+    await button(bp, /^Next/).click();
+    await button(bp, 'Apply update').click();
+    expect(await narration(bp)).toMatch(/Round 2 · setup.*reset to zero/);
+    await button(bp, /Skip 10 rounds/).click();
+    expect(await narration(bp)).toMatch(/can't reach 0/);
+    for (let i = 0; i < 9; i++) await button(bp, /^(Next|Apply update)/).click();
+    expect(await narration(bp)).toMatch(/branches disagree/);
   });
 
   test('convolution: beats, Back, interesting window, done narration from facts', async ({ page }) => {
@@ -206,7 +244,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

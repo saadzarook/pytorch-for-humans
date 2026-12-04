@@ -1,0 +1,3 @@
+forward:     z = 2.0, p = 2.5, e = -4.5, L = 20.25
+chain rule:  slope for w = -18.000,  slope for b = -9.000
+nudging:     slope for w = -18.000,  slope for b = -9.000

@@ -1,0 +1,3 @@
+RuntimeError: Can't call numpy() on Tensor that requires grad. Use tensor.detach().numpy() instead.
+fix for one number: loss.item() = 1.0
+fix for arrays:     loss.detach().numpy() = 1.0

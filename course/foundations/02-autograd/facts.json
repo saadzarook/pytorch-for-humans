@@ -1,0 +1,90 @@
+{
+  "bestFit": {
+    "b": "8.33",
+    "w": "4.84"
+  },
+  "deliveries": "12",
+  "evidence": {
+    "accumulate": [
+      -4.0,
+      -16.0,
+      0.0
+    ],
+    "anyModelMaxDiff": 0.0010000000000012221,
+    "chainNudging": [
+      -18.0,
+      -9.0
+    ],
+    "chainRule": [
+      -18.0,
+      -9.0
+    ],
+    "dataCopyProblems": [],
+    "deliveryMatchesLesson1": true,
+    "errorPhrasesMissing": [],
+    "errorPhrasesNotInLesson": [],
+    "graphTrail": [
+      "PowBackward0",
+      "SubBackward0",
+      "AddBackward0",
+      "MulBackward0",
+      "AccumulateGrad"
+    ],
+    "nonLeafGradIsNone": true,
+    "nudgingCalls": 6.0,
+    "nudgingKnobs": 3.0,
+    "overwriteGradValue": -4.0,
+    "overwriteKeepsOneNeuron": true,
+    "torchSameNumbers": [
+      "one neuron:  loss = 20.25,  w.grad = -18.0,  b.grad = -9.0",
+      "used twice:  loss = 13.0,  w.grad = -16.0"
+    ],
+    "trainLearnedLine": "Learned: delivery takes 8.33 min + 4.84 min per km",
+    "trainLinesMissingFromLesson1": [],
+    "trainStepLines": 8,
+    "valueLines": [
+      "one neuron:  loss = 20.25,  w.grad = -18.0,  b.grad = -9.0",
+      "used twice:  loss = 13.0,  w.grad = -16.0"
+    ],
+    "valueOneNeuron": [
+      20.25,
+      -18.0,
+      -9.0
+    ],
+    "valueUsedTwice": [
+      13.0,
+      -16.0
+    ]
+  },
+  "nudging": {
+    "calls": "6",
+    "knobs": "3"
+  },
+  "overwriteGrad": "-4",
+  "sim": {
+    "bGrad": "-9",
+    "bGradValue": -9.0,
+    "blame1": "-4",
+    "blame2": "-12",
+    "blameValues": [
+      -4.0,
+      -12.0
+    ],
+    "blames": [
+      "-4",
+      "-12"
+    ],
+    "loss": "20.25",
+    "lossValue": 20.25,
+    "sharedBestW": "2.6",
+    "sharedFloor": "0.20",
+    "sharedGrad": "-16",
+    "sharedGradValue": -16.0,
+    "sharedLoss": "13",
+    "sharedLossValue": 13.0,
+    "wGrad": "-18",
+    "wGradValue": -18.0,
+    "x": "2",
+    "y": "7"
+  }
+}

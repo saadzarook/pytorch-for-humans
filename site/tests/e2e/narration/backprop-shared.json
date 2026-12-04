@@ -1,0 +1,18 @@
+{
+  "round 1, round 2 setup, skip, blames cancel": [
+    "Round 1 · setupOne knob, two jobsA smaller model, p = w·x, but two data points: when x₁ = 1 the answer should be 3, and when x₂ = 2 it should be 5. The same knob w (now 1.00) is used twice, once per point. Watch what that does to its gradient.",
+    "Forward 1 of 3Two predictions from one knobw goes into both multiply nodes: p₁ = w × x₁ = 1.00 × 1 = 1.00, and p₂ = w × x₂ = 1.00 × 2 = 2.00. Values flow left to right (amber).",
+    "Forward 2 of 3Score each predictionSubtract the right answer, then square: L₁ = (1.00 − 3)² = 4.00, and L₂ = (2.00 − 5)² = 9.00.",
+    "Forward 3 of 3Add them into one lossL = L₁ + L₂ = 4.00 + 9.00 = 13.00. One number for how wrong the knob is on both points together.",
+    "Backward 1 of 5Start at the endNow right to left (plum, dashed). Each node answers: \"if my value wiggled up by a tiny bit, how much would L change?\" L's answer about itself is 1.",
+    "Backward 2 of 5Addition copies it to both branchesL = L₁ + L₂, so raising either one by 1 raises L by exactly 1. Both branches receive the same gradient: ∂L/∂L₁ = ∂L/∂L₂ = 1.00.",
+    "Backward 3 of 5Each branch works out its own blameFor (p − y)², the slope is 2 × (p − y). So ∂L/∂p₁ = 2 × (-2.00) = -4.00, and ∂L/∂p₂ = 2 × (-3.00) = -6.00.",
+    "Backward 4 of 5Branch 1 reaches wp₁ = w × x₁, so branch 1 sends back ∂L/∂p₁ × x₁ = -4.00 × 1 = -4.00. That is w's gradient so far. But w was used in a second place, so we are not done.",
+    "Backward 5 of 5Branch 2 reaches w, and the blame adds upBranch 2 sends back ∂L/∂p₂ × x₂ = -6.00 × 2 = -12.00. It does not replace what branch 1 sent. The two are added: ∂L/∂w = (-4.00) + (-12.00) = -16.00. A knob used twice gets blamed twice. That is why PyTorch adds into .grad instead of overwriting it. x₁ and x₂ are data, so they get no gradient.",
+    "Round 1 · updateNudge the knob against its gradientw ← w − lr × ∂L/∂w = 1.00 − 0.05 × (-16.00) = 1.80Both branches agree that w is too low, so subtracting the negative gradient raises w. Press Next to apply this and start round 2.",
+    "Round 2 · setupNew round, updated knobUpdate applied, and w.grad was reset to zero (otherwise the next round's blame would be added on top of this round's). Last round's loss was 13.00. The knob is now w = 1.80. Let's see whether the loss went down.",
+    "Round 12 · setupNew round, updated knobSkipped ahead 10 rounds of forward, backward and update. Loss went from 3.40 to 0.20. It can't reach 0: one knob can't fit both points exactly. Step through this round and watch the blames: the two branches now pull in opposite directions and nearly cancel. Last round's loss was 0.20. The knob is now w = 2.60. Let's see whether the loss went down.",
+    "Backward 5 of 5Branch 2 reaches w, and the blame adds upBranch 2 sends back ∂L/∂p₂ × x₂ = 0.40 × 2 ≈ 0.79. It does not replace what branch 1 sent. The two are added: ∂L/∂w = (-0.80) + 0.79 = -0.01. A knob used twice gets blamed twice. That is why PyTorch adds into .grad instead of overwriting it. x₁ and x₂ are data, so they get no gradient.",
+    "Round 12 · updateNudge the knob against its gradientw ← w − lr × ∂L/∂w = 2.60 − 0.05 × (-0.01) = 2.60The branches disagree: point 1 wants w higher, point 2 wants it lower. Adding the two blames is how they settle it, so w barely moves. Press Next to apply this and start round 13."
+  ]
+}
