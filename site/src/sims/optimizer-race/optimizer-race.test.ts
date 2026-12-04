@@ -31,8 +31,8 @@ const outcomes = golden.outcomes as Record<string, Record<OptName, { arrived: nu
 describe('optimizer update rules vs real torch.optim, one step at a time (golden.json)', () => {
   for (const [lr, byName] of Object.entries(runs)) {
     for (const name of OPT_NAMES) {
-      it(`${name}, lr ${lr}: each of ${cfg.golden.steps} updates from PyTorch's exact state`, () => {
-        const states = byName[name];
+      const states = byName[name];
+      it(`${name}, lr ${lr}: each of ${states.length - 1} updates from PyTorch's exact state`, () => {
         for (let i = 0; i + 1 < states.length; i++) {
           const o = fromTorch(name, states[i]);
           stepState(o, Number(lr));
@@ -54,10 +54,11 @@ describe('whole paths vs real torch.optim (golden.json)', () => {
           expect(firstMismatch(path(name, Number(lr), cfg.golden.steps), ref)).toBeNull();
         } else {
           // A diverging run amplifies last-bit sin/cos differences ~10× per step, so
-          // compare what the learner sees: when it blows up, and the path before chaos.
+          // compare what the learner sees: when it blows up, and the path before chaos
+          // (golden.py stores a diverging run only up to that point: its CHAOS_MARGIN).
           expect(race(Number(lr))[name]).toEqual(outcomes[lr][name]);
-          const n = outcomes[lr][name].diverged! - 5;
-          expect(firstMismatch(path(name, Number(lr), n), ref.slice(0, n + 1))).toBeNull();
+          expect(ref.length).toBe(outcomes[lr][name].diverged! - 5 + 1);
+          expect(firstMismatch(path(name, Number(lr), ref.length - 1), ref)).toBeNull();
         }
       });
     }

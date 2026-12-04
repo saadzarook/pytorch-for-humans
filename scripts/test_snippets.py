@@ -66,8 +66,11 @@ BROWSER_ALLOWED = {
     "numpy", "math", "random", "statistics", "itertools", "functools",
     "collections", "time", "__future__",
 }
-# Floats in generated JSON may differ by this much between platforms (libm rounding).
-FLOAT_REL_TOL = 1e-9
+# Floats in generated JSON may differ by this much between platforms. One operation differs
+# only in the last digit (1e-16), but the reference files hold iterated training runs, where
+# that grows step by step (measured: 2e-8 after 35 Momentum steps at lr 0.9). 1e-6 is the same
+# tolerance the sims' own tests allow against these files (site/src/sims/kit/testing.ts).
+FLOAT_REL_TOL = 1e-6
 FLOAT_ABS_TOL = 1e-12
 
 
