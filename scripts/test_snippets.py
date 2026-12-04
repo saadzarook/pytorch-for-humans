@@ -23,6 +23,9 @@ Sims (site/src/sims/<sim>/, see docs/SIM_STANDARD.md):
 
 Every *.json above is GENERATED from its script and committed; this runner fails
 if any is stale. Sims run first, because lesson facts may cross-check them.
+JSON files are compared value by value: floats may differ by last-digit rounding
+noise (Windows and Linux maths libraries disagree there), everything else must be
+identical. Snippet .txt outputs are still compared exactly.
 
 Challenge convention (browser/):
 
@@ -44,6 +47,7 @@ import argparse
 import ast
 import difflib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -62,6 +66,33 @@ BROWSER_ALLOWED = {
     "numpy", "math", "random", "statistics", "itertools", "functools",
     "collections", "time", "__future__",
 }
+# Floats in generated JSON may differ by this much between platforms (libm rounding).
+FLOAT_REL_TOL = 1e-9
+FLOAT_ABS_TOL = 1e-12
+
+
+def same_json(a: object, b: object) -> bool:
+    """True if two parsed JSON values are identical apart from float rounding noise."""
+    if isinstance(a, bool) or isinstance(b, bool) or a is None or b is None:
+        return type(a) is type(b) and a == b
+    if isinstance(a, float) or isinstance(b, float):
+        if not (isinstance(a, (int, float)) and isinstance(b, (int, float))):
+            return False
+        if math.isnan(a) or math.isnan(b):
+            return math.isnan(a) and math.isnan(b)
+        return math.isclose(a, b, rel_tol=FLOAT_REL_TOL, abs_tol=FLOAT_ABS_TOL)
+    if isinstance(a, dict) and isinstance(b, dict):
+        return list(a) == list(b) and all(same_json(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same_json(x, y) for x, y in zip(a, b))
+    return type(a) is type(b) and a == b
+
+
+def same_json_text(current: str, generated: str) -> bool:
+    try:
+        return same_json(json.loads(current), json.loads(generated))
+    except json.JSONDecodeError:
+        return False
 
 
 def run_code(code: str, cwd: Path) -> tuple[int, str, str]:
@@ -126,6 +157,10 @@ class Runner:
         current = path.read_text(encoding="utf-8") if path.exists() else None
         if current == generated:
             self.result(True, f"{label} (matches {path.name})")
+            return
+        if current is not None and path.suffix == ".json" and same_json_text(current, generated):
+            # Not rewritten even with --update, so platforms don't churn each other's last digits.
+            self.result(True, f"{label} (matches {path.name} within float tolerance)")
             return
         if self.update:
             path.parent.mkdir(parents=True, exist_ok=True)
