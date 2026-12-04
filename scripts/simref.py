@@ -155,6 +155,27 @@ def backprop_shared_round(w: float, cfg: dict) -> dict:
     }
 
 
+# ---------------------------------------------------------------------- reshape
+def reshape_case(shape: list[int], n: int) -> dict:
+    """torch.arange(n).reshape(shape): the resulting shape, layout and strides, or PyTorch's error text."""
+    product = None if any(d < 0 for d in shape) else math.prod(shape)
+    try:
+        t = torch.arange(n).reshape(shape)
+    except RuntimeError as err:
+        return {"requested": shape, "ok": False, "error": str(err), "product": product}
+    return {
+        "requested": shape,
+        "ok": True,
+        "resolved": list(t.shape),
+        "product": math.prod(t.shape),
+        "nested": t.tolist(),
+        "flat": t.flatten().tolist(),
+        "strides": list(t.stride()),
+        # every memory position -> its index in this shape, straight from torch
+        "indices": [[int(i) for i in idx] for idx in zip(*torch.unravel_index(torch.arange(n), t.shape))],
+    }
+
+
 # ------------------------------------------------------------------ convolution
 def conv_image(cfg: dict) -> torch.Tensor:
     return torch.tensor([[1.0 if ch == "#" else 0.0 for ch in row] for row in cfg["imageRows"]], dtype=DTYPE)
