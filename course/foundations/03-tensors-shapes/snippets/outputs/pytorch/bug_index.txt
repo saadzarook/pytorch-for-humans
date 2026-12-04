@@ -1,0 +1,2 @@
+IndexError: index 3 is out of bounds for dimension 0 with size 3
+3 rows means rows 0, 1 and 2. The last one is t[2] or t[-1]: [8, 9, 10, 11]

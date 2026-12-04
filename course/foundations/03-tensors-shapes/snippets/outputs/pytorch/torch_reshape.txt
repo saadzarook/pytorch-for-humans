@@ -1,0 +1,8 @@
+a.reshape(3, 4)        (3, 4)
+a.reshape(2, -1)       (2, 6)
+a.view(3, 4)           (3, 4)   <- same thing, stricter (see the bugs section)
+a.reshape(2, 2, 3)     (2, 2, 3)
+...flatten()           (12,)
+photo                  (3, 4)
+photo.unsqueeze(0)     (1, 3, 4)   <- a batch holding 1 photo
+batch.squeeze(0)       (3, 4)   <- and back

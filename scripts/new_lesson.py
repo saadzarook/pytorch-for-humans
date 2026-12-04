@@ -1,10 +1,10 @@
 """Scaffold a new lesson from templates/lesson/.
 
-    python scripts/new_lesson.py foundations 3 "Tensors" [--slug tensors]
+    python scripts/new_lesson.py foundations 4 "Broadcasting" [--slug broadcasting]
 
-creates course/foundations/03-tensors/ with lesson.mdx, notebook.py,
+creates course/foundations/04-broadcasting/ with lesson.mdx, notebook.py,
 kernel-metadata.json and runnable stub snippets. The lesson then appears in
-the sidebar automatically (ordered by the 03- prefix) at /foundations/tensors/.
+the sidebar automatically (ordered by the 04- prefix) at /foundations/broadcasting/.
 """
 
 from __future__ import annotations

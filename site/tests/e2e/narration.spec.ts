@@ -119,6 +119,45 @@ test('narration: backprop (one knob, used twice)', async ({ page }) => {
   compare('backprop-shared', { 'round 1, round 2 setup, skip, blames cancel': seq });
 });
 
+test('narration: reshape (every preset, a walk through memory, custom shapes)', async ({ page }) => {
+  await page.goto('/gallery/reshape/');
+  const rs = await ready(sim(page, 'Same numbers, new shape'));
+  const rec: Snapshot = { start: [await narration(rs)] };
+  const shapes = rs.getByRole('group', { name: 'Shapes' });
+  const presets: string[] = [];
+  for (const name of (await shapes.getByRole('button').allTextContents()).map((n) => n.trim())) {
+    await shapes.getByRole('button', { name, exact: true }).click();
+    presets.push(await narration(rs));
+  }
+  rec.presets = presets;
+
+  await button(rs, /Reset/).click();
+  await shapes.getByRole('button', { name: '(3, 4)', exact: true }).click();
+  const walk = [await narration(rs)];
+  for (let i = 0; i < 6; i++) {
+    await stepButton(rs).click();
+    walk.push(await narration(rs));
+  }
+  await shapes.getByRole('button', { name: '(2, 2, 3)', exact: true }).click();
+  walk.push(await narration(rs));
+  await stepButton(rs).click();
+  walk.push(await narration(rs));
+  await speed(rs, 'Fast').click();
+  await playButton(rs).click();
+  await waitForNarration(rs, /Memory position 11 of 11/);
+  walk.push(await narration(rs), `log: ${await moments(rs)}`);
+  rec['walk through (3, 4), then (2, 2, 3)'] = walk;
+
+  const custom: string[] = [];
+  for (const text of ['2, -1', '-1, -1', '5, -1', '1, 2, 2, 3', 'banana']) {
+    await rs.getByRole('textbox', { name: 'Your own shape' }).fill(text);
+    await button(rs, 'Reshape').click();
+    custom.push(await narration(rs));
+  }
+  rec['custom shapes'] = custom;
+  compare('reshape', rec);
+});
+
 test('narration: convolution (every preset kernel)', async ({ page }) => {
   await page.goto('/gallery/convolution/');
   const cv = await ready(sim(page, 'Convolution, one window at a time'));

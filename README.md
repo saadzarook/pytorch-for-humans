@@ -127,11 +127,11 @@ of the site.
 ## Add a lesson
 
 ```bash
-python scripts/new_lesson.py foundations 3 "Tensors"
+python scripts/new_lesson.py foundations 4 "Broadcasting"
 ```
 
-This creates `course/foundations/03-tensors/` from `templates/lesson/`. The lesson appears in the
-sidebar automatically (ordered by the `03-` prefix) at `/foundations/tensors/`. Fill in the TODOs,
+This creates `course/foundations/04-broadcasting/` from `templates/lesson/`. The lesson appears in the
+sidebar automatically (ordered by the `04-` prefix) at `/foundations/broadcasting/`. Fill in the TODOs,
 keep the 8-section structure (see the "How lessons work" page), and run the tests.
 
 Rules that keep the course trustworthy:
