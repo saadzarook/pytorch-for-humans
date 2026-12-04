@@ -208,7 +208,7 @@ Compare that with lesson 1. It's the same loss, `w` and `b` at every step, and t
 Want the curved model from section 1? Change the line that makes the prediction. Nothing else.
 
 <Aside type="note" title="Why does anyone need PyTorch, then?">
-Speed, mostly. Our `Value` handles one number at a time, in Python. PyTorch runs the same idea on whole arrays of numbers at once (tensors, next lesson), in fast compiled code, on a GPU if you have one. It also knows the slope rule for hundreds of operations, not three.
+Speed, mostly. Our `Value` handles one number at a time, in Python. PyTorch runs the same idea on whole arrays of numbers at once ([tensors](../tensors-shapes/), next lesson), in fast compiled code, on a GPU if you have one. It also knows the slope rule for hundreds of operations, not three.
 </Aside>
 
 ## 5. 🔥 The PyTorch way
@@ -491,7 +491,7 @@ Copy the shape of `__pow__`. TODO 1: `out = Value(math.tanh(self.data), (self,))
 
 </TLDR>
 
-**Next up:** tensors. So far every knob has been a single number. Real models keep theirs in big grids, and PyTorch's whole personality is built around them. (Coming soon.)
+**Next up:** [Tensors & shapes](../tensors-shapes/). So far every knob has been a single number. Real models keep theirs in big grids, and PyTorch's whole personality is built around them.
 
 ## 📚 Further reading
 

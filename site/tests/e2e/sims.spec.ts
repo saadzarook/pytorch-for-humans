@@ -19,6 +19,7 @@ import {
 
 const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
+const TENSORS = '/foundations/tensors-shapes/';
 
 test.describe('lesson page sims', () => {
   test('sims mount lazily: none is ready before it scrolls into view', async ({ page }) => {
@@ -152,6 +153,16 @@ test.describe('autograd lesson sims', () => {
   });
 });
 
+test.describe('tensors lesson sims', () => {
+  test('the reshape sim is on the page and works there', async ({ page }) => {
+    await page.goto(TENSORS);
+    await expect(page.getByRole('region', { name: /: interactive simulation$/ })).toHaveCount(1);
+    const rs = await ready(sim(page, 'Same numbers, new shape'));
+    await button(rs, '(4, 3)').click();
+    expect(await narration(rs)).toMatch(/\(2, 6\) → \(4, 3\).*4 rows of 3/);
+  });
+});
+
 test.describe('gallery sims', () => {
   test('backprop: Back/Next walk the round, keys work, numbers match autograd', async ({ page }) => {
     await page.goto('/gallery/backprop/');
@@ -281,7 +292,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, AUTOGRAD, '/gallery/reshape/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, TENSORS, '/gallery/reshape/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

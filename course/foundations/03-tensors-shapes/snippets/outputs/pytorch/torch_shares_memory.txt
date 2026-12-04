@@ -1,0 +1,2 @@
+changed b[0, 0], and a[0] is now 99
+changed c[0, 1], and a[1] is still 1

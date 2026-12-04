@@ -1,0 +1,5 @@
+whole   torch.int64
+decimal torch.float32
+whole.float()   torch.float32
+decimal.long()  torch.int64  <- chops off the decimals
+from_numpy      torch.float64 -> torch.float32 after .float()

@@ -14,7 +14,7 @@ A tensor is two things: a row of numbers in memory, and a **shape** that says ho
 **What to look for:** pick shapes one after another and keep an eye on the top strip. It never changes. Then press **Step**: walking along memory always moves along the *last* dimension first, and wraps when a row is full. Try **(3, -1)** (PyTorch works out the {facts.inferred[1]} for you) and **💥 (5, 3)** (it refuses, with the real error message).
 
 <Aside type="note" title="Which lesson is this from?">
-The upcoming **Tensors & shapes** lesson (Foundations, lesson 3).
+[Tensors & shapes](../../foundations/tensors-shapes/) (Foundations, lesson 3), section 3. The lesson then builds the same thing from a plain Python list.
 </Aside>
 
 **How we know it's right:** every preset, and a batch of extra shapes, is run through real `torch.reshape`. The tests check the sim produces the same layout, the same index for every memory position, the same strides, and word for word the same error message when a shape is rejected.

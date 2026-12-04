@@ -1,0 +1,2 @@
+RuntimeError: grad can be implicitly created only for scalar outputs
+fix: reduce to one number first. loss has shape () and w.grad = [-12.0, -4.0, 4.0]

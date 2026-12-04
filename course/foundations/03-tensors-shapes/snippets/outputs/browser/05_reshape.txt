@@ -1,0 +1,8 @@
+a           (12,)
+(3, 4)      (3, 4)
+(2, -1)     (2, 6)  <- the -1 means: work this one out for me
+(-1,)       (12,)   <- flatten it again
+row         (4,)
+as a batch  (1, 4)  <- 1 row of 4
+as a column (4, 1)  <- 4 rows of 1
+after b[0, 0] = 99, a[0] is 99
