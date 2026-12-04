@@ -75,6 +75,13 @@ export interface Scene {
 
 /** Negative numbers in brackets, so "a + (-b)" reads cleanly. */
 const par = (v: number) => (v < 0 ? `(${f2(v)})` : f2(v));
+/** A displayed number, as the reader sees it (two decimals). */
+const r2 = (v: number) => Number(f2(v));
+/**
+ * "=" if redoing the sum with the rounded numbers on screen gives the rounded answer on
+ * screen, otherwise "≈". Keeps lines like "0.40 × 2 ≈ 0.79" honest about rounding.
+ */
+const eq = (fromShown: number, actual: number) => (f2(fromShown) === f2(actual) ? '=' : '≈');
 
 export function chainScene(): Scene {
   let w = START.w;
@@ -168,8 +175,6 @@ export function sharedScene(): Scene {
         round === 1
           ? `A smaller model, <code>p = w·x</code>, but <b>two</b> data points: when x₁ = <b>${x1}</b> the answer should be <b>${y1}</b>, and when x₂ = <b>${x2}</b> it should be <b>${y2}</b>. The same knob <b>w</b> (now ${f2(w)}) is used <b>twice</b>, once per point. Watch what that does to its gradient.`
           : `${note} Last round's loss was <b>${f2(lastLoss!)}</b>. The knob is now w = ${f2(w)}. Let's see whether the loss went down.`;
-      // The displayed numbers are rounded; say "≈" when the rounded parts don't add up exactly.
-      const sumSign = f2(Number(f2(blame[0])) + Number(f2(blame[1]))) === f2(gw) ? '=' : '≈';
       const direction = (v: number) => (v < 0 ? 'higher' : 'lower');
       const verdict =
         blame[0] < 0 && blame[1] < 0
@@ -179,15 +184,15 @@ export function sharedScene(): Scene {
             : `The branches <b>disagree</b>: point 1 wants w ${direction(blame[0])}, point 2 wants it ${direction(blame[1])}. Adding the two blames is how they settle it, so w barely moves.`;
       return [
         { ph: `Round ${round} · setup`, t: round === 1 ? 'One knob, two jobs' : 'New round, updated knob', b: setupBody, vals: ['x1', 'x2', 'w'], focus: ['w'], code: round === 1 ? [] : [4] },
-        { ph: 'Forward 1 of 3', t: 'Two predictions from one knob', b: `w goes into <b>both</b> multiply nodes: p₁ = w × x₁ = ${f2(w)} × ${x1} = <b>${f2(p[0])}</b>, and p₂ = w × x₂ = ${f2(w)} × ${x2} = <b>${f2(p[1])}</b>. Values flow left to right (amber).`, vals: ['mul1', 'mul2'], fe: ['x1mul1', 'wmul1', 'x2mul2', 'wmul2'], focus: ['mul1', 'mul2'], code: [0] },
-        { ph: 'Forward 2 of 3', t: 'Score each prediction', b: `Subtract the right answer, then square: L₁ = (${f2(p[0])} − ${y1})² = <b>${f2(l[0])}</b>, and L₂ = (${f2(p[1])} − ${y2})² = <b>${f2(l[1])}</b>.`, vals: ['l1', 'l2'], fe: ['mul1l1', 'mul2l2'], focus: ['l1', 'l2'], code: [0] },
-        { ph: 'Forward 3 of 3', t: 'Add them into one loss', b: `L = L₁ + L₂ = ${f2(l[0])} + ${f2(l[1])} = <b>${f2(L)}</b>. One number for how wrong the knob is on both points together.`, vals: ['add'], fe: ['l1add', 'l2add'], focus: ['add'], code: [0] },
+        { ph: 'Forward 1 of 3', t: 'Two predictions from one knob', b: `w goes into <b>both</b> multiply nodes: p₁ = w × x₁ = ${f2(w)} × ${x1} ${eq(r2(w) * x1, p[0])} <b>${f2(p[0])}</b>, and p₂ = w × x₂ = ${f2(w)} × ${x2} ${eq(r2(w) * x2, p[1])} <b>${f2(p[1])}</b>. Values flow left to right (amber).`, vals: ['mul1', 'mul2'], fe: ['x1mul1', 'wmul1', 'x2mul2', 'wmul2'], focus: ['mul1', 'mul2'], code: [0] },
+        { ph: 'Forward 2 of 3', t: 'Score each prediction', b: `Subtract the right answer, then square: L₁ = (${f2(p[0])} − ${y1})² ${eq((r2(p[0]) - y1) ** 2, l[0])} <b>${f2(l[0])}</b>, and L₂ = (${f2(p[1])} − ${y2})² ${eq((r2(p[1]) - y2) ** 2, l[1])} <b>${f2(l[1])}</b>.`, vals: ['l1', 'l2'], fe: ['mul1l1', 'mul2l2'], focus: ['l1', 'l2'], code: [0] },
+        { ph: 'Forward 3 of 3', t: 'Add them into one loss', b: `L = L₁ + L₂ = ${f2(l[0])} + ${f2(l[1])} ${eq(r2(l[0]) + r2(l[1]), L)} <b>${f2(L)}</b>. One number for how wrong the knob is on both points together.`, vals: ['add'], fe: ['l1add', 'l2add'], focus: ['add'], code: [0] },
         { ph: 'Backward 1 of 5', t: 'Start at the end', b: 'Now right to left (plum, dashed). Each node answers: <i>"if my value wiggled up by a tiny bit, how much would L change?"</i> L\'s answer about itself is <b>1</b>.', grads: ['add'], focus: ['add'], code: [1] },
         { ph: 'Backward 2 of 5', t: 'Addition copies it to both branches', b: 'L = L₁ + L₂, so raising either one by 1 raises L by exactly 1. Both branches receive the same gradient: ∂L/∂L₁ = ∂L/∂L₂ = <b>1.00</b>.', grads: ['l1', 'l2'], be: ['l1add', 'l2add'], focus: ['l1', 'l2'], code: [1] },
-        { ph: 'Backward 3 of 5', t: 'Each branch works out its own blame', b: `For (p − y)², the slope is 2 × (p − y). So ∂L/∂p₁ = 2 × ${par(e[0])} = <b>${f2(gp[0])}</b>, and ∂L/∂p₂ = 2 × ${par(e[1])} = <b>${f2(gp[1])}</b>.`, grads: ['mul1', 'mul2'], be: ['mul1l1', 'mul2l2'], focus: ['mul1', 'mul2'], code: [1] },
-        { ph: 'Backward 4 of 5', t: 'Branch 1 reaches w', b: `p₁ = w × x₁, so branch 1 sends back ∂L/∂p₁ × x₁ = ${f2(gp[0])} × ${x1} = <b>${f2(blame[0])}</b>. That is w's gradient <b>so far</b>. But w was used in a second place, so we are not done.`, grads: ['w'], gradText: { w: `so far: ${f2(blame[0])}` }, be: ['wmul1'], focus: ['w'], code: [1] },
-        { ph: 'Backward 5 of 5', t: 'Branch 2 reaches w, and the blame adds up', b: `Branch 2 sends back ∂L/∂p₂ × x₂ = ${f2(gp[1])} × ${x2} = <b>${f2(blame[1])}</b>. It does not replace what branch 1 sent. The two are <b>added</b>: ∂L/∂w = ${par(blame[0])} + ${par(blame[1])} ${sumSign} <b>${f2(gw)}</b>. A knob used twice gets blamed twice. That is why PyTorch <i>adds</i> into <code>.grad</code> instead of overwriting it. x₁ and x₂ are data, so they get no gradient.`, grads: ['w'], be: ['wmul2'], focus: ['w'], nograd: true, code: [1] },
-        { ph: `Round ${round} · update`, t: 'Nudge the knob against its gradient', b: `w ← w − lr × ∂L/∂w = ${f2(w)} − ${lr} × (${f2(gw)}) = <b>${f2(w2)}</b><br>${verdict} Press Next to apply this and start round ${round + 1}.`, focus: ['w'], code: [2, 3] },
+        { ph: 'Backward 3 of 5', t: 'Each branch works out its own blame', b: `For (p − y)², the slope is 2 × (p − y). So ∂L/∂p₁ = 2 × ${par(e[0])} ${eq(2 * r2(e[0]), gp[0])} <b>${f2(gp[0])}</b>, and ∂L/∂p₂ = 2 × ${par(e[1])} ${eq(2 * r2(e[1]), gp[1])} <b>${f2(gp[1])}</b>.`, grads: ['mul1', 'mul2'], be: ['mul1l1', 'mul2l2'], focus: ['mul1', 'mul2'], code: [1] },
+        { ph: 'Backward 4 of 5', t: 'Branch 1 reaches w', b: `p₁ = w × x₁, so branch 1 sends back ∂L/∂p₁ × x₁ = ${f2(gp[0])} × ${x1} ${eq(r2(gp[0]) * x1, blame[0])} <b>${f2(blame[0])}</b>. That is w's gradient <b>so far</b>. But w was used in a second place, so we are not done.`, grads: ['w'], gradText: { w: `so far: ${f2(blame[0])}` }, be: ['wmul1'], focus: ['w'], code: [1] },
+        { ph: 'Backward 5 of 5', t: 'Branch 2 reaches w, and the blame adds up', b: `Branch 2 sends back ∂L/∂p₂ × x₂ = ${f2(gp[1])} × ${x2} ${eq(r2(gp[1]) * x2, blame[1])} <b>${f2(blame[1])}</b>. It does not replace what branch 1 sent. The two are <b>added</b>: ∂L/∂w = ${par(blame[0])} + ${par(blame[1])} ${eq(r2(blame[0]) + r2(blame[1]), gw)} <b>${f2(gw)}</b>. A knob used twice gets blamed twice. That is why PyTorch <i>adds</i> into <code>.grad</code> instead of overwriting it. x₁ and x₂ are data, so they get no gradient.`, grads: ['w'], be: ['wmul2'], focus: ['w'], nograd: true, code: [1] },
+        { ph: `Round ${round} · update`, t: 'Nudge the knob against its gradient', b: `w ← w − lr × ∂L/∂w = ${f2(w)} − ${lr} × (${f2(gw)}) ${eq(r2(w) - lr * r2(gw), w2)} <b>${f2(w2)}</b><br>${verdict} Press Next to apply this and start round ${round + 1}.`, focus: ['w'], code: [2, 3] },
       ];
     },
     loss: () => R.L,
