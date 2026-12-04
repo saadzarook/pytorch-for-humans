@@ -1,0 +1,218 @@
+# Lesson roadmap
+
+What gets written next, in order, and what "done" means for each lesson. Foundations is planned
+in detail; Intermediate and Advanced are outlines that will change.
+
+Sim ideas come from the concept table in `reference/ml-sim-lab.html`. Folder numbers only control
+ordering (URLs drop the `NN-` prefix), so reordering later is cheap.
+
+## Where things stand
+
+| # | Lesson | Tier | Status | Sims |
+| --- | --- | --- | --- | --- |
+| 1 | Gradient descent | Foundations | ✅ Published | ball, contour, optimizer race (all built) |
+| 2 | Autograd | Foundations | ⏭️ **Next** | backprop (built) |
+| 3 | Tensors & shapes | Foundations | Planned | reshape (new) |
+| 4 | Broadcasting & matmul | Foundations | Planned | broadcasting (new), matmul (new) |
+| 5 | Linear regression, properly | Foundations | Planned | drag-the-points (new), contour (reuse) |
+| 6 | Mini-batches & the training loop | Foundations | Planned | contour with batch size (extend) |
+| 7 | Your first neural network | Foundations | Planned | neural network (built) |
+| 8 | Overfitting & validation | Foundations | Planned | polynomial degree (new) |
+
+Three sims are already built, tested against PyTorch and sitting in the gallery waiting for their
+lesson: **backprop** (lesson 2), **neural network** (lesson 7), **convolution** (Intermediate, CNNs).
+
+### Promises lesson 1 already made
+
+Each of these has to be paid off, and lesson 1 should link to the lesson that does it.
+
+| Lesson 1 says | Paid off in |
+| --- | --- |
+| "Later lessons fix [zig-zag] properly with **feature scaling**" / "normalizing your inputs" | 5 |
+| "Later you'll make this automatic, with *epochs* and *early stopping*" | 6 (epochs), 8 (early stopping) |
+| "Mini-batches get their own lesson" | 6 |
+| `nn.Linear` sneak peek: "You'll meet this properly in a later lesson" | 5 |
+| `zero_grad()`: "adding is genuinely useful for some advanced tricks" | 2 |
+
+## 0. Before starting lesson 2
+
+- [ ] **Fix the red CI on `main`.** The last "Test code & notebooks" run (commit `a93deca`) ended
+      `26 passed, 2 failed`: `site/src/sims/neural-network/golden.py` and
+      `site/src/sims/optimizer-race/golden.py` produce a `golden.json` on Linux that differs from
+      the one committed from Windows. Fix: make the staleness check in `scripts/test_snippets.py`
+      compare generated numeric files with a **tolerance** instead of byte-for-byte, because
+      every new sim will hit the same thing.
+- [ ] Finish `docs/LAUNCH.md` section 3 (first private Kaggle push) for lesson 1, so the Kaggle
+      path is proven before a second notebook depends on it.
+- [ ] Change the README's "Add a lesson" example from `foundations 2 "Tensors"` to match this
+      roadmap.
+
+## Definition of done (every lesson)
+
+- [ ] Scaffold: `python scripts/new_lesson.py foundations <N> "<Title>"`.
+- [ ] `lesson.mdx` has all eight sections, 3 to 5 memes (text/CSS, explained), 3 to 5 quiz
+      questions with a `why` on every option, further reading.
+- [ ] `data.json` holds the datasets and every prose claim as a `check`; `facts.py` derives every
+      quoted number. No computed number is typed into prose.
+- [ ] Every code cell is a file under `snippets/`; browser snippets import only NumPy + stdlib;
+      outputs regenerated with `python scripts/test_snippets.py --update`.
+- [ ] `notebook.py` includes the same snippets and runs top to bottom on Kaggle CPU, offline.
+- [ ] Graded challenge: `challenge_starter.py`, `challenge_solution.py`, `challenge_check.py`.
+- [ ] Each new sim passes the `docs/SIM_STANDARD.md` checklist: `config.json` with claims,
+      `math.ts`, `mount.ts`, `golden.py`/`facts.py` against real PyTorch (add the reference to
+      `scripts/simref.py`), Vitest file, gallery page, Playwright narration snapshot.
+- [ ] Gallery: replace "(coming soon)" / "upcoming" with a link to the lesson, in both
+      `course/gallery/index.mdx` and the sim's own page.
+- [ ] Back-links: earlier lessons' "later you'll…" lines link here; `course/index.mdx` lists it.
+- [ ] Green locally: `test_snippets.py`, `npm run check`, `npm test`, `npm run build`,
+      `npm run test:e2e`, `build_notebooks.py --execute`.
+- [ ] Update the expected counts quoted in `docs/LAUNCH.md` (`28 passed`, `58 passed`,
+      `41 passed`, `11 page(s) built`).
+- [ ] Kaggle: private push, check the rendered notebook, then make it public.
+
+## Foundations
+
+### 2. Autograd (next)
+
+**Question it answers:** lesson 1's slope formulas were worked out by hand for a straight line.
+How does `loss.backward()` get them for *any* model? Scalars only; no tensor shapes yet.
+
+- [ ] §1 Why: change the pizza model slightly (say, add a squared term) and the hand-derived
+      formulas are useless. Nobody does this by hand for a million knobs.
+- [ ] §2 Analogy: the chain of blame (matches the sim's name). Each step asks "if I wiggled up a
+      bit, how much would the loss change?" and passes the answer back. Chain rule = multiplying
+      the blame along the chain, introduced through nudging, as in lesson 1.
+- [ ] §3 Sim: embed the existing `Backprop` sim (forward, backward, update on one neuron).
+- [ ] §3 Extend the `Backprop` sim with a **value used twice** case, so gradients visibly
+      *add*. This is the honest explanation for why `.grad` accumulates. Needs new narration,
+      claims in `config.json`, golden values, a Vitest case and a narration snapshot.
+- [ ] §4 From scratch: a tiny `Value` class (micrograd style) in pure Python: `+`, `*`, a
+      `backward()` that walks the graph in reverse. Check it against the nudging trick from
+      lesson 1, then run lesson 1's pizza training loop on it.
+- [ ] §5 PyTorch: the graph is built as you compute (`grad_fn`), leaf vs non-leaf, `backward()`,
+      `torch.no_grad()`, `.detach()`. Same numbers as the from-scratch class.
+- [ ] §6 Broken (use the real error text from generated outputs): calling `backward()` twice on
+      the same graph; `.grad` is `None` on a non-leaf; "does not require grad"; calling `.numpy()`
+      on a tracked tensor; forgetting `zero_grad()`, now explained properly.
+- [ ] §7 Challenge: add one new operation (for example `tanh` or `**`) to the `Value` class; the
+      checker compares its gradient with nudging.
+- [ ] Housekeeping: gallery page 02 and index point here; lesson 1 §5 links here from the
+      autograd paragraph.
+
+### 3. Tensors & shapes
+
+**Question it answers:** what is the thing PyTorch does all its maths on, and why does every bug
+turn out to be a shape bug?
+
+- [ ] Content: creating tensors, `shape` / `dtype` / `device`, indexing and slicing, `reshape` /
+      `view` / `flatten`, `squeeze` / `unsqueeze`, NumPy ↔ torch.
+- [ ] New sim **reshape**: numbered cells flow from a 2×6 grid into 3×4, then 3×2×2, showing the
+      memory order never changes (SVG).
+- [ ] From scratch: one flat list plus a shape; write `reshape` and indexing by hand.
+- [ ] Broken: "shape '[…]' is invalid for input of size …", dtype mismatch (float vs long),
+      `view` on a non-contiguous tensor, off-by-one dimension.
+- [ ] Challenge: reshape a batch of flattened images back to (batch, height, width).
+
+### 4. Broadcasting & matmul
+
+**Question it answers:** how one line of tensor code replaces a loop, and what a layer actually
+computes.
+
+- [ ] New sim **broadcasting**: the small tensor makes ghost copies to match the big one; a
+      mismatch flashes red with the real error text (SVG).
+- [ ] New sim **matmul**: a row sweeps a column, the dot product fills one cell, with the same
+      arithmetic strip the convolution sim uses (SVG).
+- [ ] From scratch: matmul as three loops, then two, then `@`; broadcasting rules checked by hand.
+- [ ] PyTorch: `@`, `torch.matmul`, batch dimensions; the pizza predictions for all 12 deliveries
+      as one matmul. Ends by showing `nn.Linear` is `x @ W.T + b`.
+- [ ] Broken: "mat1 and mat2 shapes cannot be multiplied", and the silent one: (N,) minus (N,1)
+      broadcasting to (N,N) and quietly wrecking a loss.
+- [ ] Challenge: rewrite a looped prediction as one broadcasted expression.
+
+### 5. Linear regression, properly
+
+**Question it answers:** lesson 1 with real-world mess: several features on different scales.
+
+- [ ] Content: several inputs (distance, order size, rain…), `nn.Linear(n, 1)`, `nn.MSELoss`,
+      feature scaling / standardisation.
+- [ ] New sim **drag the points**: move data points, watch the best-fit line and the MSE squares
+      react (Canvas).
+- [ ] Reuse `ContourSim`: the same valley before and after scaling. The lopsidedness ratio from
+      lesson 1's nerd corner drops toward 1 and the zig-zag disappears (numbers from `facts.py`).
+- [ ] From scratch: lesson 1's loop rewritten with matmul (lesson 4), then standardise the inputs.
+- [ ] Broken: unscaled features giving `nan`; scaling with test-set statistics; forgetting to
+      un-scale when reading the weights.
+- [ ] Pays off: feature scaling, normalizing inputs, `nn.Linear` properly.
+
+### 6. Mini-batches & the training loop
+
+**Question it answers:** what "stochastic" in SGD means, and what the standard PyTorch training
+loop looks like.
+
+- [ ] Content: batch vs mini-batch vs single example, epochs vs steps, shuffling, `Dataset`,
+      `DataLoader`.
+- [ ] Extend `ContourSim` with a **batch size** control: full batch walks a smooth path, small
+      batches wobble but each step is cheaper. Needs a seeded shuffle (`kit/random.ts`) so the
+      narration numbers stay reproducible.
+- [ ] From scratch: shuffle and slice batches in NumPy.
+- [ ] PyTorch: `TensorDataset` + `DataLoader`, the epoch loop, loss per epoch.
+- [ ] Broken: forgetting to shuffle, last-batch size surprises, averaging batch losses wrongly.
+- [ ] Pays off: "mini-batches get their own lesson", epochs.
+
+### 7. Your first neural network
+
+**Question it answers:** what a straight line can't do, and how stacking layers with a bend in
+between fixes it.
+
+- [ ] Content: why linear models fail on circles and spirals, hidden layers, activations (ReLU,
+      sigmoid), `nn.Module` with `forward`, `nn.Sequential`, `BCEWithLogitsLoss`, Adam.
+- [ ] Sim: embed the existing `NeuralNetwork` sim (2 → N → N → 1, live decision boundary).
+- [ ] From scratch: a two-layer network's forward and backward pass in NumPy, using matmul
+      (lesson 4) and the chain rule (lesson 2).
+- [ ] PyTorch: build "this exact network as an `nn.Module`" (what the gallery page promises).
+- [ ] Broken: no activation between layers (still a straight line), sigmoid plus
+      `BCEWithLogitsLoss` (double sigmoid), wrong target shape or dtype, too few neurons
+      (underfitting, as in the sim's spiral preset).
+- [ ] Housekeeping: gallery page 04 and index point here.
+
+### 8. Overfitting & validation
+
+**Question it answers:** when a falling training loss is lying to you.
+
+- [ ] Content: train / validation / test split, underfitting vs overfitting, early stopping,
+      `model.train()` / `model.eval()`, a first look at weight decay.
+- [ ] New sim **polynomial degree**: a degree slider; training loss keeps falling while
+      validation loss turns back up (Canvas).
+- [ ] From scratch: polynomial fits of rising degree in NumPy, both losses plotted.
+- [ ] PyTorch: a validation loop, early stopping with a patience counter, saving the best weights.
+- [ ] Broken: tuning on the test set, data leakage (ties back to scaling in lesson 5), forgetting
+      `eval()` / `no_grad()` during validation.
+- [ ] Pays off: early stopping. Closes the Foundations tier; replace the Intermediate
+      "coming soon" page with a real index when its first lesson lands.
+
+## Intermediate (outline)
+
+1. Activations & vanishing gradients: plot each activation and its slope; stack 10 sigmoid layers
+   and watch the gradient fade.
+2. Optimizers in depth: momentum, Adam, schedulers. The optimizer race sim is built.
+3. Convolution & CNNs. The convolution sim is built.
+4. A CNN on your own drawing: feature maps of a real trained model (ONNX in the browser).
+5. Batch norm: activation histograms drifting, then snapping back.
+6. Embeddings: a precomputed 3D word cloud with king − man + woman as arrows.
+7. Loss landscapes in 3D: the optimizer race on a rotatable surface.
+
+## Advanced (outline)
+
+1. Tokenization (BPE) on your own text.
+2. Self-attention: queries, keys and the softmax heatmap.
+3. Live GPT-2: next-token probabilities and temperature.
+4. Mixed precision: a bit-level float visualizer.
+5. LoRA: one big matrix next to two skinny ones.
+6. Diffusion: a noise slider and precomputed denoising frames.
+7. Distributed training: four "GPUs" and an all-reduce.
+
+## Decisions made
+
+- **Autograd sim:** the backprop sim gains a "value used twice" case (lesson 2).
+- **Cross-platform golden files:** compare with a tolerance, not rounding (section 0).
+- **Lesson 6 sim:** extend `ContourSim` with a batch-size control; no separate sim.
