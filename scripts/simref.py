@@ -176,6 +176,51 @@ def reshape_case(shape: list[int], n: int) -> dict:
     }
 
 
+# -------------------------------------------------------------------- broadcast
+def broadcast_case(a: dict, b: dict, op: str = "+") -> dict:
+    """`a op b` in real torch: the result's shape and values, or PyTorch's error text.
+
+    Also records what the right-aligned rule (equal, or one of them 1) predicts, so the
+    sim's narration of that rule is itself checked against torch.
+    """
+    ta = torch.tensor(a["values"], dtype=DTYPE).reshape(a["shape"])
+    tb = torch.tensor(b["values"], dtype=DTYPE).reshape(b["shape"])
+    pairs = zip(reversed(a["shape"]), reversed(b["shape"]))
+    rule_ok = all(x == y or x == 1 or y == 1 for x, y in pairs)
+    out = {"a": a["shape"], "b": b["shape"], "op": op, "rightAlignedRuleSaysOk": rule_ok}
+    try:
+        r = {"+": ta + tb, "-": ta - tb, "*": ta * tb}[op]
+    except RuntimeError as err:
+        return {**out, "ok": False, "error": str(err)}
+    return {
+        **out,
+        "ok": True,
+        "shape": list(r.shape),
+        "values": r.flatten().tolist(),
+        "aExpanded": ta.expand(r.shape).flatten().tolist(),
+        "bExpanded": tb.expand(r.shape).flatten().tolist(),
+    }
+
+
+def filled(shape: list[int]) -> dict:
+    """A tensor of this shape holding 1, 2, 3… (for shape-only test cases)."""
+    n = math.prod(shape)
+    return {"shape": shape, "values": [float(i + 1) for i in range(n)]}
+
+
+# ----------------------------------------------------------------------- matmul
+def matmul_case(a: dict, b: dict) -> dict:
+    """`a @ b` in real torch: the result's shape and values, or PyTorch's error text."""
+    ta = torch.tensor(a["values"], dtype=DTYPE).reshape(a["shape"])
+    tb = torch.tensor(b["values"], dtype=DTYPE).reshape(b["shape"])
+    out = {"a": a["shape"], "b": b["shape"], "values_a": a["values"], "values_b": b["values"]}
+    try:
+        r = ta @ tb
+    except RuntimeError as err:
+        return {**out, "ok": False, "error": str(err)}
+    return {**out, "ok": True, "shape": list(r.shape), "values": r.flatten().tolist()}
+
+
 # ------------------------------------------------------------------ convolution
 def conv_image(cfg: dict) -> torch.Tensor:
     return torch.tensor([[1.0 if ch == "#" else 0.0 for ch in row] for row in cfg["imageRows"]], dtype=DTYPE)

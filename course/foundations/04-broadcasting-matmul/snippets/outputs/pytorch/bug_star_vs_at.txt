@@ -1,0 +1,2 @@
+inputs * weights: [[5.0, 12.0], [21.0, 32.0]]  <- cell by cell. Runs fine. Not a layer.
+inputs @ weights: [[23.0, 34.0], [31.0, 46.0]]  <- rows meet columns

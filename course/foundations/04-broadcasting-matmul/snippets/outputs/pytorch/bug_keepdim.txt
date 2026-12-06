@@ -1,0 +1,3 @@
+row totals: [4.0, 8.0, 10.0]
+without keepdim, rows add up to: [0.57, 1.02, 1.15]
+with keepdim,    rows add up to: [1.0, 1.0, 1.0]

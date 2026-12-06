@@ -1,0 +1,304 @@
+{
+  "$comment": "Read by math.ts and scripts/simref.py. Each preset is `a op b`; values are listed in memory (row by row) order. `extraShapes` are more shape pairs the golden test checks against torch.",
+  "presets": [
+    {
+      "id": "scalar",
+      "label": "table + number",
+      "op": "+",
+      "a": {
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "b": {
+        "shape": [],
+        "values": [
+          10
+        ]
+      }
+    },
+    {
+      "id": "row",
+      "label": "table + row",
+      "op": "+",
+      "a": {
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "b": {
+        "shape": [
+          3
+        ],
+        "values": [
+          10,
+          20,
+          30
+        ]
+      }
+    },
+    {
+      "id": "col",
+      "label": "table + column",
+      "op": "+",
+      "a": {
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "b": {
+        "shape": [
+          2,
+          1
+        ],
+        "values": [
+          100,
+          200
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "label": "column + row",
+      "op": "+",
+      "a": {
+        "shape": [
+          3,
+          1
+        ],
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "b": {
+        "shape": [
+          1,
+          4
+        ],
+        "values": [
+          10,
+          20,
+          30,
+          40
+        ]
+      }
+    },
+    {
+      "id": "trap",
+      "label": "🪤 row − column",
+      "op": "-",
+      "a": {
+        "shape": [
+          3
+        ],
+        "values": [
+          2,
+          4,
+          6
+        ]
+      },
+      "b": {
+        "shape": [
+          3,
+          1
+        ],
+        "values": [
+          1,
+          4,
+          7
+        ]
+      }
+    },
+    {
+      "id": "bad",
+      "label": "💥 (2, 3) + (2,)",
+      "op": "+",
+      "a": {
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "b": {
+        "shape": [
+          2
+        ],
+        "values": [
+          10,
+          20
+        ]
+      }
+    }
+  ],
+  "extraShapes": [
+    [
+      [
+        3
+      ],
+      [
+        4
+      ]
+    ],
+    [
+      [
+        2,
+        1,
+        3
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    [
+      [
+        4,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    [
+      [
+        5,
+        1
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    [
+      [
+        1
+      ],
+      [
+        3
+      ]
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        2
+      ]
+    ],
+    [
+      [],
+      []
+    ],
+    [
+      [
+        3
+      ],
+      []
+    ],
+    [
+      [],
+      [
+        2,
+        2
+      ]
+    ],
+    [
+      [
+        1,
+        3
+      ],
+      [
+        3,
+        1
+      ]
+    ],
+    [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ]
+  ],
+  "autoMs": 3600,
+  "claims": [
+    {
+      "id": "row-is-added-to-every-row",
+      "says": "the row is used again for every row of the table",
+      "check": "presets['row']['values'] == [11, 22, 33, 14, 25, 36]"
+    },
+    {
+      "id": "column-is-added-to-every-column",
+      "says": "the column is used again for every column of the table",
+      "check": "presets['col']['values'] == [101, 102, 103, 204, 205, 206]"
+    },
+    {
+      "id": "both-stretch",
+      "says": "(3, 1) and (1, 4) both stretch, to (3, 4)",
+      "check": "presets['both']['shape'] == [3, 4] and len(presets['both']['values']) == 12"
+    },
+    {
+      "id": "trap-makes-nine",
+      "says": "You probably wanted 3 differences. You got 9, and no error",
+      "check": "presets['trap']['ok'] and presets['trap']['shape'] == [3, 3] and trapIntended['count'] == 3"
+    },
+    {
+      "id": "trap-changes-the-mean",
+      "says": "If this were a loss, its mean would now be wrong",
+      "check": "abs(trapIntended['meanSquare'] - trapGot['meanSquare']) > 1"
+    },
+    {
+      "id": "bad-error-text",
+      "says": "RuntimeError: The size of tensor a (3) must match the size of tensor b (2) at non-singleton dimension 1",
+      "check": "not presets['bad']['ok'] and presets['bad']['error'] == badErrorText"
+    },
+    {
+      "id": "shapes-compare-from-the-right",
+      "says": "Line the shapes up from the right",
+      "check": "all(c['ok'] == c['rightAlignedRuleSaysOk'] for c in cases)"
+    }
+  ]
+}

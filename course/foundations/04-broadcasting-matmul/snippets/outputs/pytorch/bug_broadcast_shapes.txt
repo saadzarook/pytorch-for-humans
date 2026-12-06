@@ -1,0 +1,2 @@
+RuntimeError: The size of tensor a (3) must match the size of tensor b (4) at non-singleton dimension 1
+fix: table + per_row[:, None] has shape (4, 3)

@@ -1,0 +1,3 @@
+w has shape ()  distance has shape (12,)  result has shape (12,)
+same answers as the loop? True
+first three predictions: [10.75 12.2  13.17]

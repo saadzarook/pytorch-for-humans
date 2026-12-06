@@ -1,0 +1,20 @@
+---
+title: Row meets column
+description: Matrix multiplication, one cell at a time. A row of one tensor meets a column of the other, and the sum fills one cell of the result.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Matmul from '~/sims/matmul/Matmul.astro';
+import facts from '~/sims/matmul/facts.json';
+
+`a @ b` is the operation every neural network layer is built on, and it is not the same as `a * b`. Each cell of the result takes a whole **row** of `a` and a whole **column** of `b`, multiplies them pair by pair, and adds up the products.
+
+<Matmul />
+
+**What to look for:** the shape rule is on the canvas the whole time: the two inner sizes must match, and the two outer sizes become the result's shape. Try **🍕 {facts.pizzaDeliveries} deliveries at once**: it is lesson 1's straight line, computed for every delivery in a single `@`. Then **💥 (2, 3) @ (2, 3)**, which PyTorch refuses with the real error message.
+
+<Aside type="note" title="Which lesson is this from?">
+[Broadcasting & matmul](../../foundations/broadcasting-matmul/) (Foundations, lesson 4), section 3.
+</Aside>
+
+**How we know it's right:** every pair here, and a batch of extra shape pairs, is run through real PyTorch's `@`. The tests check the sim gets the same result shape and the same number in every cell, and word for word the same error message when the inner sizes differ.

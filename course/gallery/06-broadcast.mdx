@@ -1,0 +1,20 @@
+---
+title: Stretch to fit
+description: Broadcasting, one step at a time. Line the shapes up from the right, compare, stretch, combine. Including the pair that silently goes wrong.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Broadcast from '~/sims/broadcast/Broadcast.astro';
+import facts from '~/sims/broadcast/facts.json';
+
+When two tensors have different shapes, PyTorch doesn't give up straight away. It checks whether the smaller one can be **stretched** to match, by one strict rule. That's broadcasting. It is how `table + 10` and `table - column_means` work without a loop.
+
+<Broadcast />
+
+**What to look for:** the rule never changes. Line the shapes up from the right; in each column the sizes must be equal, or one of them must be 1. Then try **🪤 row − column**: two tensors of 3 numbers each, and a result with {facts.trapGot.count}. No error. And **💥 (2, 3) + (2,)**, which is refused with the real error message.
+
+<Aside type="note" title="Which lesson is this from?">
+[Broadcasting & matmul](../../foundations/broadcasting-matmul/) (Foundations, lesson 4), section 3.
+</Aside>
+
+**How we know it's right:** every pair here, and a batch of extra shape pairs, is run through real PyTorch. The tests check the sim gets the same result shape, the same stretched values on both sides, the same answer in every cell, and word for word the same error message when shapes clash.

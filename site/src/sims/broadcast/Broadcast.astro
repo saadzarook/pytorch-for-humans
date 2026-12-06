@@ -1,0 +1,133 @@
+---
+/**
+ * <Broadcast />: broadcasting, one narrated stage at a time.
+ * Maths and PyTorch's error text checked against real torch.
+ */
+import SimShell from '../kit/SimShell.astro';
+import StepControls from '../kit/StepControls.astro';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Stretch to fit' } = Astro.props;
+---
+
+<SimShell sim="broadcast" title={title} keys={{ toggle: 'auto-play', next: 'next', back: 'back' }}>
+  <p slot="intro" class="sim-intro">
+    Two tensors with different shapes, and one <code>+</code> between them. Pick a pair, then press{' '}
+    <b>Next</b> to watch PyTorch decide whether they fit, stretch the smaller one, and do the maths.
+  </p>
+  <div class="pfh-row sim-controls" role="group" aria-label="Pairs" data-part="pairs"></div>
+  <div class="bc-scroll">
+    <svg
+      class="bc-stage"
+      data-part="stage"
+      viewBox="0 0 620 320"
+      tabindex="0"
+      role="img"
+      aria-label="Two tensors drawn as grids with their shapes compared above them, and the result grid on the right"
+    ></svg>
+  </div>
+  <StepControls />
+  <div class="sim-readout" data-part="readout"></div>
+</SimShell>
+
+<style>
+  .bc-scroll {
+    overflow-x: auto;
+  }
+  .bc-stage {
+    display: block;
+    min-width: 580px;
+    width: 100%;
+    border-radius: 0.5rem;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  .bc-stage:focus-visible {
+    outline-color: var(--sl-color-accent);
+  }
+  .bc-stage:global(.err) {
+    outline-color: var(--sim-bad);
+  }
+  .bc-stage :global(.row) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    dominant-baseline: central;
+  }
+  .bc-stage :global(.size) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .bc-stage :global(.size.missing) {
+    fill: var(--sim-text-muted);
+    font-weight: 400;
+  }
+  .bc-stage :global(.size.out) {
+    fill: var(--sim-amber);
+  }
+  .bc-stage :global(.mark) {
+    fill: var(--sim-good);
+    font-family: var(--pfh-font-mono);
+    font-size: 11px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .bc-stage :global(.bad) {
+    fill: var(--sim-bad);
+  }
+  .bc-stage :global(.rule) {
+    stroke: var(--sim-axis);
+    stroke-width: 1;
+  }
+  .bc-stage :global(.hint),
+  .bc-stage :global(.cap) {
+    fill: var(--sim-text-muted);
+    font-family: var(--pfh-font);
+    font-size: 12px;
+    dominant-baseline: central;
+  }
+  .bc-stage :global(.cap) {
+    font-family: var(--pfh-font-mono);
+  }
+  .bc-stage :global(.cell rect) {
+    fill: var(--sim-surface);
+    stroke: var(--sim-axis);
+    stroke-width: 1.2;
+  }
+  .bc-stage :global(.cell.ghost rect) {
+    fill: var(--sim-sunk);
+    stroke-dasharray: 4 3;
+  }
+  .bc-stage :global(.cell.on rect) {
+    stroke: var(--sim-amber);
+    stroke-width: 4;
+    stroke-dasharray: none;
+  }
+  .bc-stage :global(.num) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .bc-stage :global(.cell.ghost .num) {
+    fill: var(--sim-text-muted);
+    font-weight: 400;
+  }
+  .bc-stage :global(.op) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+</style>

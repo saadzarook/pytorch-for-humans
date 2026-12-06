@@ -8,6 +8,7 @@ import { collectErrors, pyCell, ready, runCell } from './helpers';
 const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
 const TENSORS = '/foundations/tensors-shapes/';
+const BROADCAST = '/foundations/broadcasting-matmul/';
 const NL = String.fromCharCode(10);
 
 test('lesson loads nothing from other sites (works offline after load, except Pyodide)', async ({ page }) => {
@@ -153,6 +154,52 @@ test('tensors: lesson text renders numbers from facts', async ({ page }) => {
   expect(main).toContain('a single number, 0.922');
 });
 
+test('broadcasting: lesson loads nothing from other sites', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://127.0.0.1')) external.push(r.url());
+  });
+  await page.goto(BROADCAST, { waitUntil: 'networkidle' });
+  expect(external).toEqual([]);
+});
+
+test('broadcasting Pyodide: our rule agrees with NumPy on every pair', async ({ page }) => {
+  await page.goto(BROADCAST);
+  const out = await runCell(pyCell(page, 'The whole rule'));
+  expect(out).toMatch(/\(3,\)\s+with \(3, 1\) -> \(3, 3\)\s+NumPy says: \(3, 3\)/);
+  expect(out).toMatch(/no: 3 and 2 differ, and neither is 1\s+NumPy says: refused/);
+});
+
+test('broadcasting Pyodide: three loops equal @, and the bill is a matmul', async ({ page }) => {
+  await page.goto(BROADCAST);
+  expect(await runCell(pyCell(page, 'Every row meets every column'))).toContain('three loops: [[58, 64], [139, 154]]');
+  const bill = await runCell(pyCell(page, 'One @ instead of all the loops'));
+  expect(bill).toContain('totals: [18. 22. 30. 50.]');
+  expect(bill).toContain('same as w * distance + b? True');
+});
+
+test('broadcasting Pyodide: challenge fails as written, passes when solved', async ({ page }) => {
+  await page.goto(BROADCAST);
+  const cell = pyCell(page, 'Challenge: fire the loops');
+  expect(await runCell(cell)).toContain('❌');
+  const editor = cell.getByRole('textbox', { name: 'Python code, editable' });
+  const code = (await editor.inputValue())
+    .replace('totals = None', 'totals = orders @ prices + fee')
+    .replace('discounted = None', 'discounted = orders * prices * (1 - discount[:, np.newaxis])');
+  await editor.fill(code);
+  expect(await runCell(cell)).toContain('✅');
+});
+
+test('broadcasting: lesson text renders numbers from facts', async ({ page }) => {
+  await page.goto(BROADCAST);
+  const main = (await page.getByRole('main').textContent())!.replace(/\s+/g, ' ');
+  expect(main).toContain('Two tensors with 3 numbers each give a result with 9');
+  expect(main).toContain('The first cell is 58');
+  expect(main).toContain('The totals are 18, 22, 30, 50');
+  expect(main).toContain('The loss is 0.922');
+  expect(main).toContain('The loss is 8.667 when it should be 0.667');
+});
+
 test('quiz: wrong and right answers both explain themselves', async ({ page }) => {
   await page.goto(LESSON);
   const q1 = page.getByRole('region', { name: 'Quick quiz' }).getByRole('group', { name: /slope is negative/ });
@@ -174,7 +221,7 @@ test('lesson text renders numbers from facts', async ({ page }) => {
   expect(main).toMatch(/lr 1\.0\s+SGD\s+blew up at step 9/);
 });
 
-const PAGES = ['/', LESSON, AUTOGRAD, TENSORS, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/reshape/', '/gallery/convolution/', '/gallery/neural-network/'];
+const PAGES = ['/', LESSON, AUTOGRAD, TENSORS, BROADCAST, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/convolution/', '/gallery/neural-network/'];
 for (const theme of ['light', 'dark'] as const) {
   for (const path of PAGES) {
     test(`375px ${theme} ${path}: no horizontal page scroll, no errors`, async ({ browser }) => {

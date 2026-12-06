@@ -158,6 +158,48 @@ test('narration: reshape (every preset, a walk through memory, custom shapes)', 
   compare('reshape', rec);
 });
 
+test('narration: broadcast (every pair, every stage)', async ({ page }) => {
+  await page.goto('/gallery/broadcast/');
+  const bc = await ready(sim(page, 'Stretch to fit'));
+  const rec: Snapshot = {};
+  const pairs = bc.getByRole('group', { name: 'Pairs' });
+  for (const name of (await pairs.getByRole('button').allTextContents()).map((n) => n.trim())) {
+    await pairs.getByRole('button', { name, exact: true }).click();
+    const seq = [await narration(bc)];
+    while (!(await button(bc, /Start again/).count())) {
+      await button(bc, /^Next/).click();
+      seq.push(await narration(bc));
+    }
+    rec[name] = seq;
+  }
+  compare('broadcast', rec);
+});
+
+test('narration: matmul (every pair, first cell beat by beat, then the end)', async ({ page }) => {
+  await page.goto('/gallery/matmul/');
+  const mm = await ready(sim(page, 'Row meets column'));
+  const rec: Snapshot = {};
+  const pairs = mm.getByRole('group', { name: 'Pairs' });
+  for (const name of (await pairs.getByRole('button').allTextContents()).map((n) => n.trim())) {
+    await pairs.getByRole('button', { name, exact: true }).click();
+    await speed(mm, 'Slow').click();
+    const seq = [await narration(mm)];
+    for (let i = 0; i < 2; i++) {
+      await stepButton(mm).click();
+      seq.push(await narration(mm));
+    }
+    if (!/^Error/.test(seq[seq.length - 1])) {
+      await speed(mm, 'Fast').click();
+      await playButton(mm).click();
+      await waitForNarration(mm, /^Done/);
+      seq.push(await narration(mm));
+    }
+    seq.push(`log: ${await moments(mm)}`);
+    rec[name] = seq;
+  }
+  compare('matmul', rec);
+});
+
 test('narration: convolution (every preset kernel)', async ({ page }) => {
   await page.goto('/gallery/convolution/');
   const cv = await ready(sim(page, 'Convolution, one window at a time'));

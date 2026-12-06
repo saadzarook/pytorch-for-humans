@@ -1,0 +1,260 @@
+{
+  "$comment": "Read by math.ts and scripts/simref.py. Each preset is `a @ b` for two 2-D tensors; values are listed row by row. `extraShapes` are more shape pairs the golden test checks against torch.",
+  "presets": [
+    {
+      "id": "basic",
+      "label": "(2, 3) @ (3, 2)",
+      "a": {
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "b": {
+        "shape": [
+          3,
+          2
+        ],
+        "values": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "id": "pizza",
+      "label": "🍕 4 deliveries at once",
+      "a": {
+        "shape": [
+          4,
+          2
+        ],
+        "values": [
+          1,
+          1,
+          2,
+          1,
+          3,
+          1,
+          0.5,
+          1
+        ]
+      },
+      "b": {
+        "shape": [
+          2,
+          1
+        ],
+        "values": [
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "id": "dot",
+      "label": "row @ column",
+      "a": {
+        "shape": [
+          1,
+          3
+        ],
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "b": {
+        "shape": [
+          3,
+          1
+        ],
+        "values": [
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "id": "outer",
+      "label": "column @ row",
+      "a": {
+        "shape": [
+          3,
+          1
+        ],
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "b": {
+        "shape": [
+          1,
+          3
+        ],
+        "values": [
+          10,
+          20,
+          30
+        ]
+      }
+    },
+    {
+      "id": "bad",
+      "label": "💥 (2, 3) @ (2, 3)",
+      "a": {
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "b": {
+        "shape": [
+          2,
+          3
+        ],
+        "values": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      }
+    }
+  ],
+  "extraShapes": [
+    [
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        2
+      ]
+    ],
+    [
+      [
+        2,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    [
+      [
+        4,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    [
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    [
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    [
+      [
+        5,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  ],
+  "pizza": {
+    "$comment": "The pizza preset is lesson 1's line: minutes = w * distance + b, with these knobs.",
+    "w": 5,
+    "b": 8
+  },
+  "rates": {
+    "slow": 1,
+    "normal": 3,
+    "fast": 10
+  },
+  "claims": [
+    {
+      "id": "inner-sizes-must-match",
+      "says": "The two inner sizes must match; the two outer sizes give the result's shape",
+      "check": "all(c['ok'] == (c['a'][1] == c['b'][0]) for c in cases) and all(c['shape'] == [c['a'][0], c['b'][1]] for c in cases if c['ok'])"
+    },
+    {
+      "id": "each-cell-is-row-times-column",
+      "says": "Each cell is one row of a times one column of b, added up",
+      "check": "presets['basic']['values'] == [58, 64, 139, 154] and presets['dot']['values'] == [32]"
+    },
+    {
+      "id": "pizza-is-lesson-1s-line",
+      "says": "Each row of the result is distance × 5 + 8: lesson 1's line, for 4 deliveries in one go",
+      "check": "presets['pizza']['values'] == pizzaByHand and presets['pizza']['shape'] == [4, 1]"
+    },
+    {
+      "id": "outer-gives-a-table",
+      "says": "A column @ a row gives a whole table: every pair multiplied",
+      "check": "presets['outer']['shape'] == [3, 3] and presets['outer']['values'][8] == 90"
+    },
+    {
+      "id": "bad-error-text",
+      "says": "RuntimeError: mat1 and mat2 shapes cannot be multiplied (2x3 and 2x3)",
+      "check": "not presets['bad']['ok'] and presets['bad']['error'] == badErrorText"
+    }
+  ]
+}

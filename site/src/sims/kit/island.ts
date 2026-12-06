@@ -14,6 +14,8 @@ const registry: Record<string, () => Promise<{ mount: MountFn<any> }>> = {
   'optimizer-race': () => import('../optimizer-race/mount'),
   backprop: () => import('../backprop/mount'),
   reshape: () => import('../reshape/mount'),
+  broadcast: () => import('../broadcast/mount'),
+  matmul: () => import('../matmul/mount'),
   convolution: () => import('../convolution/mount'),
   'neural-network': () => import('../neural-network/mount'),
 };

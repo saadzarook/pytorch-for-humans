@@ -12,9 +12,9 @@ ordering (URLs drop the `NN-` prefix), so reordering later is cheap.
 | --- | --- | --- | --- | --- |
 | 1 | Gradient descent | Foundations | ✅ Published | ball, contour, optimizer race (all built) |
 | 2 | Autograd | Foundations | ✅ Published (Kaggle push pending) | backprop, both graphs (built) |
-| 3 | Tensors & shapes | Foundations | ✅ Written (Kaggle push pending) | reshape (built) |
-| 4 | Broadcasting & matmul | Foundations | ⏭️ **Next** | broadcasting (new), matmul (new) |
-| 5 | Linear regression, properly | Foundations | Planned | drag-the-points (new), contour (reuse) |
+| 3 | Tensors & shapes | Foundations | ✅ Published (Kaggle push pending) | reshape (built) |
+| 4 | Broadcasting & matmul | Foundations | ✅ Written (Kaggle push pending) | broadcasting, matmul (built) |
+| 5 | Linear regression, properly | Foundations | ⏭️ **Next** | drag-the-points (new), contour (reuse) |
 | 6 | Mini-batches & the training loop | Foundations | Planned | contour with batch size (extend) |
 | 7 | Your first neural network | Foundations | Planned | neural network (built) |
 | 8 | Overfitting & validation | Foundations | Planned | polynomial degree (new) |
@@ -117,21 +117,24 @@ turn out to be a shape bug?
 - [x] Challenge: reshape two flattened photos back to (photos, rows, columns) and slice them.
 - [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public.
 
-### 4. Broadcasting & matmul
+### 4. Broadcasting & matmul (written)
 
 **Question it answers:** how one line of tensor code replaces a loop, and what a layer actually
 computes.
 
-- [ ] New sim **broadcasting**: the small tensor makes ghost copies to match the big one; a
-      mismatch flashes red with the real error text (SVG).
-- [ ] New sim **matmul**: a row sweeps a column, the dot product fills one cell, with the same
-      arithmetic strip the convolution sim uses (SVG).
-- [ ] From scratch: matmul as three loops, then two, then `@`; broadcasting rules checked by hand.
-- [ ] PyTorch: `@`, `torch.matmul`, batch dimensions; the pizza predictions for all 12 deliveries
-      as one matmul. Ends by showing `nn.Linear` is `x @ W.T + b`.
-- [ ] Broken: "mat1 and mat2 shapes cannot be multiplied", and the silent one: (N,) minus (N,1)
-      broadcasting to (N,N) and quietly wrecking a loss.
-- [ ] Challenge: rewrite a looped prediction as one broadcasted expression.
+- [x] New sim **broadcasting** ("Stretch to fit"): five narrated stages (meet, line the shapes up
+      from the right, compare each column, stretch with ghost cells, combine), the silent
+      `(3,) − (3, 1)` trap and a refused pair with the real error text.
+- [x] New sim **matmul** ("Row meets column"): one result cell at a time, two beats per cell,
+      with the sum written under the grids. Includes lesson 1's line as `(4, 2) @ (2, 1)`.
+- [x] From scratch: the broadcasting rule in ten lines (checked against NumPy), matmul as three
+      loops, the bill as one `@`, and lesson 1's model as `table @ knobs`.
+- [x] PyTorch: broadcasting, `[:, None]`, `keepdim`, standardising columns, `@`, batch
+      dimensions, lesson 1 as one matmul, and `nn.Linear` is `x @ W.T + b`.
+- [x] Broken: "mat1 and mat2 shapes cannot be multiplied", the broadcasting size error, the
+      silent `(N,)` minus `(N, 1)` loss, `*` instead of `@`, and a missing `keepdim`.
+- [x] Challenge: replace two nested loops with one `@` and one broadcast.
+- [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public.
 
 ### 5. Linear regression, properly
 

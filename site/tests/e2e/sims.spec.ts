@@ -20,6 +20,7 @@ import {
 const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
 const TENSORS = '/foundations/tensors-shapes/';
+const BROADCAST = '/foundations/broadcasting-matmul/';
 
 test.describe('lesson page sims', () => {
   test('sims mount lazily: none is ready before it scrolls into view', async ({ page }) => {
@@ -163,6 +164,20 @@ test.describe('tensors lesson sims', () => {
   });
 });
 
+test.describe('broadcasting lesson sims', () => {
+  test('both sims are on the page and work independently', async ({ page }) => {
+    await page.goto(BROADCAST);
+    await expect(page.getByRole('region', { name: /: interactive simulation$/ })).toHaveCount(2);
+    const bc = await ready(sim(page, 'Stretch to fit'));
+    const mm = await ready(sim(page, 'Row meets column'));
+    await button(bc, /^Next/).click();
+    expect(await narration(bc)).toMatch(/Step 2 · line up the shapes/);
+    await stepButton(mm).click();
+    expect(await narration(mm)).toMatch(/Cell 1 of 4 · beat 1/);
+    expect(await narration(bc)).toMatch(/Step 2 · line up the shapes/);
+  });
+});
+
 test.describe('gallery sims', () => {
   test('backprop: Back/Next walk the round, keys work, numbers match autograd', async ({ page }) => {
     await page.goto('/gallery/backprop/');
@@ -246,6 +261,67 @@ test.describe('gallery sims', () => {
     expect(await moments(rs)).toContain('Walked all 12 numbers in memory order');
   });
 
+  test('broadcast: line up, compare, stretch, combine; the trap and the real error', async ({ page }) => {
+    await page.goto('/gallery/broadcast/');
+    const bc = await ready(sim(page, 'Stretch to fit'));
+    const stage = bc.getByRole('img', { name: /Two tensors drawn as grids/ });
+    await expect(bc.getByText('step 1 of 5')).toBeVisible();
+    await expect(button(bc, /Back/)).toBeDisabled();
+    expect(await narration(bc)).toMatch(/Step 1 · meet the tensors\(2, 3\) \+ \(3,\)/);
+
+    await stage.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    expect(await narration(bc)).toMatch(/Step 3 · compare each column.*a missing size counts as 1.*shape \(2, 3\)/);
+    await expect(stage).toContainText('✓ 1 → 2');
+    await page.keyboard.press('ArrowRight');
+    await expect(stage).toContainText('faded cells are ghosts');
+    await page.keyboard.press('ArrowRight');
+    expect(await narration(bc)).toMatch(/6 \+ 30 = 36/);
+    await page.keyboard.press('ArrowLeft');
+    expect(await narration(bc)).toMatch(/Step 4 · stretch/);
+
+    await button(bc, /row − column/).click();
+    for (let i = 0; i < 4; i++) await button(bc, /^Next/).click();
+    expect(await narration(bc)).toMatch(/You got 9.*No error, no warning/); // facts.json trapGot.count
+    await expect(stage).toContainText('result (3, 3)');
+
+    await button(bc, /\(2, 3\) \+ \(2,\)/).click();
+    await expect(bc.getByText('step 1 of 4')).toBeVisible();
+    for (let i = 0; i < 3; i++) await button(bc, /^Next/).click();
+    expect(await narration(bc)).toContain('RuntimeError: The size of tensor a (3) must match the size of tensor b (2) at non-singleton dimension 1'); // facts.json badErrorText
+  });
+
+  test('matmul: two beats per cell, the pizza line, the real error', async ({ page }) => {
+    await page.goto('/gallery/matmul/');
+    const mm = await ready(sim(page, 'Row meets column'));
+    const stage = mm.getByRole('img', { name: /Two grids of numbers/ });
+    expect(await narration(mm)).toMatch(/^Ready/);
+    await expect(playButton(mm)).toHaveText(/Play/);
+    await expect(speed(mm, 'Slow')).toHaveAttribute('aria-pressed', 'true');
+    await expect(stage).toContainText('inner sizes: 3 and 3 match');
+
+    await stage.focus();
+    await page.keyboard.press('ArrowRight');
+    expect(await narration(mm)).toMatch(/Cell 1 of 4 · beat 1: pickRow 0 of a, column 0 of b/);
+    await page.keyboard.press('ArrowRight');
+    expect(await narration(mm)).toMatch(/1×7 \+ 2×9 \+ 3×11 = 58/);
+    await expect(stage).toContainText('1×7 + 2×9 + 3×11 = 58');
+    expect(await moments(mm)).toContain('First cell');
+
+    await button(mm, /deliveries at once/).click();
+    await speed(mm, 'Fast').click();
+    await playButton(mm).click();
+    await waitForNarration(mm, /^Done/);
+    expect(await narration(mm)).toContain("lesson 1's line, for 4 deliveries in one go");
+    await expect(stage).toContainText('0.5×5 + 1×8 = 10.5');
+
+    await button(mm, /\(2, 3\) @ \(2, 3\)/).click();
+    await stepButton(mm).click();
+    expect(await narration(mm)).toContain('RuntimeError: mat1 and mat2 shapes cannot be multiplied (2x3 and 2x3)'); // facts.json badErrorText
+    expect(await moments(mm)).toMatch(/inner sizes 3 and 2 differ/);
+  });
+
   test('convolution: beats, Back, interesting window, done narration from facts', async ({ page }) => {
     await page.goto('/gallery/convolution/');
     const cv = await ready(sim(page, 'Convolution, one window at a time'));
@@ -292,7 +368,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, AUTOGRAD, TENSORS, '/gallery/reshape/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, TENSORS, BROADCAST, '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

@@ -1,0 +1,115 @@
+{
+  "customers": "4",
+  "deliveries": "12",
+  "evidence": {
+    "dataCopyProblems": [],
+    "deliveryMatchesLesson1": true,
+    "errorPhrasesMissing": [],
+    "errorPhrasesNotInLesson": [],
+    "keepdimRight": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "keepdimWrong": [
+      0.57,
+      1.02,
+      1.15
+    ],
+    "lesson1FinalLoss": "0.922",
+    "linearSame": true,
+    "linearWeightShape": "(2, 3)",
+    "loopResult": [
+      58.0,
+      64.0,
+      139.0,
+      154.0
+    ],
+    "loopsEqualAt": true,
+    "menuCopyProblems": [],
+    "numpyLineSame": true,
+    "oneLineSameAsLoop": true,
+    "pizzaLoss": "0.922",
+    "rightLoss": 0.667,
+    "ruleDisagreements": [],
+    "rulePairs": 6,
+    "ruleShapes": [
+      "(2, 3)",
+      "(2, 3)",
+      "(2, 3)",
+      "(3, 4)",
+      "(3, 3)",
+      "refused"
+    ],
+    "scaledMeans": [
+      0.0,
+      0.0
+    ],
+    "scaledSpreads": [
+      1.0,
+      1.0
+    ],
+    "silentNumbers": 9,
+    "simMatmulErrorIsLessonError": true,
+    "simPresetShapes": [
+      "(2, 3)",
+      "(2, 3)",
+      "(2, 3)",
+      "(3, 4)",
+      "(3, 3)",
+      "refused"
+    ],
+    "starVsAt": [
+      "[[5.0, 12.0], [21.0, 32.0]]",
+      "[[23.0, 34.0], [31.0, 46.0]]"
+    ],
+    "torchLineSame": true,
+    "torchMatmul": [
+      58.0,
+      64.0,
+      139.0,
+      154.0
+    ],
+    "totalsBroadcast": [
+      18.0,
+      22.0,
+      30.0,
+      50.0
+    ],
+    "totalsByHand": [
+      18.0,
+      22.0,
+      30.0,
+      50.0
+    ],
+    "totalsMatmul": [
+      18.0,
+      22.0,
+      30.0,
+      50.0
+    ],
+    "wrongLoss": 8.667
+  },
+  "items": "3",
+  "pizzaLoss": "0.922",
+  "silent": {
+    "numbers": "9",
+    "right": "0.667",
+    "wrong": "8.667"
+  },
+  "sim": {
+    "firstCell": "58",
+    "matmulBasic": [
+      58.0,
+      64.0,
+      139.0,
+      154.0
+    ],
+    "pizzaDeliveries": "4",
+    "trapCount": 9,
+    "trapCountText": "9",
+    "trapRightMean": 0.6666666666666666,
+    "trapWrongMean": 8.666666666666666
+  },
+  "totals": "18, 22, 30, 50"
+}

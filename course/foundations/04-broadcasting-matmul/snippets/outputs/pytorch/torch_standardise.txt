@@ -1,0 +1,4 @@
+deliveries (12, 2)  mean (2,)  scaled (12, 2)
+column means before: [2.03, 18.17]
+column means after:  [0.0, 0.0]
+column spreads after: [1.0, 1.0]
