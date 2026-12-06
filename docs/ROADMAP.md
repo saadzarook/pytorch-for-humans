@@ -11,9 +11,9 @@ ordering (URLs drop the `NN-` prefix), so reordering later is cheap.
 | # | Lesson | Tier | Status | Sims |
 | --- | --- | --- | --- | --- |
 | 1 | Gradient descent | Foundations | ✅ Published | ball, contour, optimizer race (all built) |
-| 2 | Autograd | Foundations | ✅ Published (Kaggle push pending) | backprop, both graphs (built) |
-| 3 | Tensors & shapes | Foundations | ✅ Published (Kaggle push pending) | reshape (built) |
-| 4 | Broadcasting & matmul | Foundations | ✅ Written (Kaggle push pending) | broadcasting, matmul (built) |
+| 2 | Autograd | Foundations | ✅ Published | backprop, both graphs (built) |
+| 3 | Tensors & shapes | Foundations | ✅ Published | reshape (built) |
+| 4 | Broadcasting & matmul | Foundations | ✅ Published | broadcasting, matmul (built) |
 | 5 | Linear regression, properly | Foundations | ⏭️ **Next** | drag-the-points (new), contour (reuse) |
 | 6 | Mini-batches & the training loop | Foundations | Planned | contour with batch size (extend) |
 | 7 | Your first neural network | Foundations | Planned | neural network (built) |
@@ -21,6 +21,8 @@ ordering (URLs drop the `NN-` prefix), so reordering later is cheap.
 
 Two sims are already built, tested against PyTorch and sitting in the gallery waiting for their
 lesson: **neural network** (lesson 7) and **convolution** (Intermediate, CNNs).
+
+Publishing the notebooks on Kaggle is tracked separately: see **Kaggle pushes** below.
 
 ### Promises lesson 1 already made
 
@@ -34,6 +36,23 @@ Each of these has to be paid off, and lesson 1 should link to the lesson that do
 | `nn.Linear` sneak peek: "You'll meet this properly in a later lesson" | 5 |
 | `zero_grad()`: "adding is genuinely useful" | 2 ✅ |
 
+## Kaggle pushes (by hand, whenever convenient)
+
+Not a blocker for writing lessons. Every notebook already runs top to bottom in CI and can be
+downloaded from its lesson page; this is only about publishing them on Kaggle. None has been
+pushed yet. The steps are in `docs/LAUNCH.md` section 3 (it is written for lesson 1; swap in each
+lesson's slug). One `python scripts/build_notebooks.py --kaggle` builds all of them, and one
+`python scripts/kaggle_push.py` pushes all of them, privately.
+
+For each notebook: private push, wait for it to run, check the rendered page, make it public.
+
+- [ ] Lesson 1: `pytorch-for-humans-01-gradient-descent`
+- [ ] Lesson 2: `pytorch-for-humans-02-autograd`
+- [ ] Lesson 3: `pytorch-for-humans-03-tensors-shapes`
+- [ ] Lesson 4: `pytorch-for-humans-04-broadcasting-matmul`
+- [ ] After the first one is public: set the `KAGGLE_USERNAME` repository variable and re-run
+      "Deploy site", so every lesson's **Open in Kaggle** button appears.
+
 ## 0. Before starting lesson 2
 
 - [x] **Fix the red CI on `main`.** The last "Test code & notebooks" run (commit `a93deca`) ended
@@ -42,8 +61,6 @@ Each of these has to be paid off, and lesson 1 should link to the lesson that do
       the one committed from Windows. Fix: make the staleness check in `scripts/test_snippets.py`
       compare generated numeric files with a **tolerance** instead of byte-for-byte, because
       every new sim will hit the same thing.
-- [ ] Finish `docs/LAUNCH.md` section 3 (first private Kaggle push) for lesson 1, so the Kaggle
-      path is proven before a second notebook depends on it.
 - [x] Change the README's "Add a lesson" example from `foundations 2 "Tensors"` to match this
       roadmap.
 
@@ -68,7 +85,7 @@ Each of these has to be paid off, and lesson 1 should link to the lesson that do
       `npm run test:e2e`, `build_notebooks.py --execute`.
 - [ ] Update the expected counts quoted in `docs/LAUNCH.md` (`28 passed`, `58 passed`,
       `41 passed`, `11 page(s) built`).
-- [ ] Kaggle: private push, check the rendered notebook, then make it public.
+- [ ] Add the lesson to the **Kaggle pushes** list below (the push itself is done separately, by hand).
 
 ## Foundations
 
@@ -98,8 +115,6 @@ How does `loss.backward()` get them for *any* model? Scalars only; no tensor sha
       nudging.
 - [x] Housekeeping: gallery page 02 and index point here; lesson 1 §5 links here from the
       autograd paragraph.
-- [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public
-      (`docs/LAUNCH.md` section 3, with `02-autograd` in place of `01-gradient-descent`).
 
 ### 3. Tensors & shapes (written)
 
@@ -115,7 +130,6 @@ turn out to be a shape bug?
 - [x] Broken: invalid reshape, the silent reshape-instead-of-transpose scramble, `view` after
       `.T`, integer dtype in `mean()`, index out of bounds, `backward()` on a non-scalar.
 - [x] Challenge: reshape two flattened photos back to (photos, rows, columns) and slice them.
-- [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public.
 
 ### 4. Broadcasting & matmul (written)
 
@@ -134,7 +148,6 @@ computes.
 - [x] Broken: "mat1 and mat2 shapes cannot be multiplied", the broadcasting size error, the
       silent `(N,)` minus `(N, 1)` loss, `*` instead of `@`, and a missing `keepdim`.
 - [x] Challenge: replace two nested loops with one `@` and one broadcast.
-- [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public.
 
 ### 5. Linear regression, properly
 
