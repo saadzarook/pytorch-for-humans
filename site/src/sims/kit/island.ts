@@ -16,6 +16,7 @@ const registry: Record<string, () => Promise<{ mount: MountFn<any> }>> = {
   reshape: () => import('../reshape/mount'),
   broadcast: () => import('../broadcast/mount'),
   matmul: () => import('../matmul/mount'),
+  squares: () => import('../squares/mount'),
   convolution: () => import('../convolution/mount'),
   'neural-network': () => import('../neural-network/mount'),
 };

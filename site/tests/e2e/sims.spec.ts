@@ -322,6 +322,46 @@ test.describe('gallery sims', () => {
     expect(await moments(mm)).toMatch(/inner sizes 3 and 2 differ/);
   });
 
+  test('squares: descent reaches the best line; one bad delivery dominates; points can be moved without a mouse', async ({ page }) => {
+    await page.goto('/gallery/squares/');
+    const sq = await ready(sim(page, 'The line that makes the squares smallest'));
+    expect(await narration(sq)).toMatch(/^Ready/);
+    await expect(playButton(sq)).toHaveText(/Play/);
+    await expect(speed(sq, 'Slow')).toHaveAttribute('aria-pressed', 'true');
+
+    await speed(sq, 'Fast').click();
+    await playButton(sq).click();
+    await waitForNarration(sq, /converged/);
+    expect(await narration(sq)).toContain('On the best line after 197 steps'); // facts.json presets.normal.run.steps
+    expect(await narration(sq)).toContain('9.4 min + 4.6 min per km');
+
+    await button(sq, /Reset/).click();
+    await button(sq, /One awful delivery/).click();
+    expect(await narration(sq)).toMatch(/The 1\.9 km delivery now took 42\.0 minutes.*14\.0 min \+ 3\.9 min per km/);
+    expect(await moments(sq)).toMatch(/One delivery dominates.*86% of the loss/); // facts.json presets.middle.largestSharePercent
+    await playButton(sq).click();
+    await waitForNarration(sq, /converged/);
+    expect(await narration(sq)).toContain('after 209 steps'); // facts.json presets.middle.run.steps
+
+    // Keyboard-friendly way to move a point: pick it, then nudge it.
+    await button(sq, /Reset/).click();
+    await button(sq, 'Pick next point').click();
+    expect(await narration(sq)).toMatch(/The 1 km delivery \(13\.5 minutes\)/);
+    await button(sq, /min later/).click();
+    expect(await narration(sq)).toMatch(/The 1 km delivery now took 15\.5 minutes/);
+
+    // Dragging a dot with the pointer changes the data too.
+    const canvas = sq.getByRole('img', { name: /Scatter plot of delivery minutes/ });
+    const box = (await canvas.boundingBox())!;
+    const px = (v: number) => box.x + 40 + ((v - 0) / 4) * (box.width - 52);
+    const py = (v: number) => box.y + box.height - 34 - (v / 50) * (box.height - 46);
+    await page.mouse.move(px(3.6), py(24.7));
+    await page.mouse.down();
+    await page.mouse.move(px(3.6), py(40), { steps: 5 });
+    await page.mouse.up();
+    expect(await narration(sq)).toMatch(/The 3\.6 km delivery now took (39|40|41)\.\d minutes.*You dragged it/);
+  });
+
   test('convolution: beats, Back, interesting window, done narration from facts', async ({ page }) => {
     await page.goto('/gallery/convolution/');
     const cv = await ready(sim(page, 'Convolution, one window at a time'));
@@ -368,7 +408,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, AUTOGRAD, TENSORS, BROADCAST, '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, TENSORS, BROADCAST, '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/squares/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

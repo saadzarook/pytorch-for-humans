@@ -1,0 +1,30 @@
+{
+  "start": [
+    "ReadyEvery miss is a squareEach dot is a delivery. The red line is your current guess (it starts flat, at zero). For every delivery, the gap between the dot and the line is its miss, and the square drawn on that gap has area miss². The loss is the average area of the 8 squares. Press Play to let gradient descent shrink them, or drag a dot to change the data."
+  ],
+  "🍕 A normal week": [
+    "ReadyEvery miss is a squareEach dot is a delivery. The red line is your current guess (it starts flat, at zero). For every delivery, the gap between the dot and the line is its miss, and the square drawn on that gap has area miss². The loss is the average area of the 8 squares. Press Play to let gradient descent shrink them, or drag a dot to change the data.",
+    "Step 1Shrinking the squaresLoss = average square = 141.50. The biggest square belongs to the delivery at 3.6 km: a miss of 20.4 minutes costs 20.4² = 415.5, which is 37% of the total.",
+    "Step 2Shrinking the squaresLoss = average square = 53.40. The biggest square belongs to the delivery at 2.5 km: a miss of 8.3 minutes costs 8.3² = 69.7, which is 16% of the total.",
+    "Step 197 · converged🎯 On the best line after 197 stepsGradient descent landed on the dashed line: 9.4 min + 4.6 min per km. No other line makes the average square smaller than 0.43.",
+    "log: step 197🎯 Converged on the best line: 9.4 min + 4.6 min per km.step 0A normal week: back to the original deliveries."
+  ],
+  "🚧 One awful delivery": [
+    "Data changedThe 1.9 km delivery now took 42.0 minutesOne delivery went badly wrong. The dashed best line moved to 14.0 min + 3.9 min per km. Squaring makes big misses count far more than small ones: a miss twice as big costs four times as much. So the line bends towards whichever delivery is furthest off. Press Play to let your line follow.",
+    "Step 1Shrinking the squaresLoss = average square = 252.31. The biggest square belongs to the delivery at 3.6 km: a miss of 26.1 minutes costs 26.1² = 680.0, which is 34% of the total.",
+    "Step 2Shrinking the squaresLoss = average square = 139.47. The biggest square belongs to the delivery at 1.9 km: a miss of 29.7 minutes costs 29.7² = 881.4, which is 79% of the total.",
+    "Step 209 · converged🎯 On the best line after 209 stepsGradient descent landed on the dashed line: 14.0 min + 3.9 min per km. No other line makes the average square smaller than 62.06. In a normal week the best line is 9.4 min + 4.6 min per km. One changed delivery moved it this far, and that one delivery is 86% of the loss on its own.",
+    "log: step 209🎯 Converged on the best line: 14.0 min + 3.9 min per km.step 0One delivery dominates: even on the best line, the 1.9 km delivery is 86% of the loss.step 0🚧 One awful delivery: the 1.9 km delivery took 42 minutes."
+  ],
+  "🏔️ Awful, and far away": [
+    "Data changedThe 3.6 km delivery now took 42.0 minutesOne delivery went badly wrong. The dashed best line moved to 5.4 min + 7.4 min per km. Squaring makes big misses count far more than small ones: a miss twice as big costs four times as much. So the line bends towards whichever delivery is furthest off. Press Play to let your line follow.",
+    "Step 1Shrinking the squaresLoss = average square = 199.06. The biggest square belongs to the delivery at 3.3 km: a miss of 23.1 minutes costs 23.1² = 533.5, which is 34% of the total.",
+    "Step 2Shrinking the squaresLoss = average square = 81.50. The biggest square belongs to the delivery at 3.6 km: a miss of 20.4 minutes costs 20.4² = 416.5, which is 64% of the total.",
+    "Step 170 · converged🎯 On the best line after 170 stepsGradient descent landed on the dashed line: 5.4 min + 7.4 min per km. No other line makes the average square smaller than 19.12. In a normal week the best line is 9.4 min + 4.6 min per km. One changed delivery moved it this far, and that one delivery is 64% of the loss on its own.",
+    "log: step 170🎯 Converged on the best line: 5.4 min + 7.4 min per km.step 0One delivery dominates: even on the best line, the 3.6 km delivery is 64% of the loss.step 0🏔️ Awful, and far away: the 3.6 km delivery took 42 minutes."
+  ],
+  "pick point 2, three nudges later": [
+    "Point selectedThe 1 km delivery (13.5 minutes)The ringed dot is selected. Use ▲ later and ▼ earlier to move it, or drag it.",
+    "Data changedThe 1 km delivery now took 19.5 minutesYou made it 2 minutes later. The dashed best line moved to 11.8 min + 3.8 min per km. Squaring makes big misses count far more than small ones: a miss twice as big costs four times as much. So the line bends towards whichever delivery is furthest off. Press Play to let your line follow."
+  ]
+}
