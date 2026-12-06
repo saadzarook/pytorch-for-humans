@@ -221,6 +221,69 @@ def matmul_case(a: dict, b: dict) -> dict:
     return {**out, "ok": True, "shape": list(r.shape), "values": r.flatten().tolist()}
 
 
+# ---------------------------------------------------------------------- squares
+def line_best_fit(x: list[float], y: list[float]) -> dict:
+    """The exact least-squares line through (x, y), from torch.linalg.lstsq."""
+    xt = torch.tensor(x, dtype=DTYPE)
+    yt = torch.tensor(y, dtype=DTYPE)
+    table = torch.stack([xt, torch.ones_like(xt)], dim=1)
+    w, b = torch.linalg.lstsq(table, yt[:, None]).solution.flatten().tolist()
+    errors = w * xt + b - yt
+    areas = errors**2
+    return {
+        "w": w,
+        "b": b,
+        "loss": areas.mean().item(),
+        "errors": errors.tolist(),
+        "largestIndex": int(areas.argmax()),
+        "largestShare": (areas.max() / areas.sum()).item(),
+    }
+
+
+def line_sgd_states(x: list[float], y: list[float], lr: float, start: dict, steps: int) -> list[dict]:
+    """(w, b, loss) before each of `steps` + 1 updates of plain torch.optim.SGD on the mean squared error."""
+    xt = torch.tensor(x, dtype=DTYPE)
+    yt = torch.tensor(y, dtype=DTYPE)
+    w = torch.tensor(float(start["w"]), dtype=DTYPE, requires_grad=True)
+    b = torch.tensor(float(start["b"]), dtype=DTYPE, requires_grad=True)
+    opt = torch.optim.SGD([w, b], lr=lr)
+    states = []
+    for _ in range(steps + 1):
+        loss = ((w * xt + b - yt) ** 2).mean()
+        states.append({"w": w.item(), "b": b.item(), "loss": loss.item()})
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    return states
+
+
+def line_run(x: list[float], y: list[float], lr: float, start: dict, max_steps: int) -> dict:
+    """Run torch SGD to the end with the live sims' stopping rules (site/src/sims/contour/math.ts RULES)."""
+    xt = torch.tensor(x, dtype=DTYPE)
+    yt = torch.tensor(y, dtype=DTYPE)
+    w = torch.tensor(float(start["w"]), dtype=DTYPE, requires_grad=True)
+    b = torch.tensor(float(start["b"]), dtype=DTYPE, requires_grad=True)
+    opt = torch.optim.SGD([w, b], lr=lr)
+    for step in range(1, max_steps + 1):
+        before = (w.item(), b.item())
+        opt.zero_grad()
+        ((w * xt + b - yt) ** 2).mean().backward()
+        opt.step()
+        loss = ((w * xt + b - yt) ** 2).mean().item()
+        if not math.isfinite(loss) or loss > 1e8:
+            return {"kind": "exploded", "steps": step, "w": w.item(), "b": b.item()}
+        if math.hypot(w.item() - before[0], b.item() - before[1]) < 1e-4:
+            return {"kind": "converged", "steps": step, "w": w.item(), "b": b.item()}
+    return {"kind": "gave up", "steps": max_steps, "w": w.item(), "b": b.item()}
+
+
+def squares_data(cfg: dict, preset: dict) -> tuple[list[float], list[float]]:
+    y = list(cfg["y"])
+    for i, v in preset["changes"].items():
+        y[int(i)] = v
+    return list(cfg["x"]), y
+
+
 # ------------------------------------------------------------------ convolution
 def conv_image(cfg: dict) -> torch.Tensor:
     return torch.tensor([[1.0 if ch == "#" else 0.0 for ch in row] for row in cfg["imageRows"]], dtype=DTYPE)

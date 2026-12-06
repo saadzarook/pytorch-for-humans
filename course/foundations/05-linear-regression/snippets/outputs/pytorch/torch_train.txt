@@ -1,0 +1,7 @@
+step   0   loss  456.884
+step  40   loss    0.816
+step  80   loss    0.815
+step 120   loss    0.815
+step 160   loss    0.815
+final      loss    0.815
+weight (1, 2)  bias (1,)  knobs in total: 3

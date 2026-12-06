@@ -188,7 +188,8 @@ test('narration: matmul (every pair, first cell beat by beat, then the end)', as
       await stepButton(mm).click();
       seq.push(await narration(mm));
     }
-    if (!/^Error/.test(seq[seq.length - 1])) {
+    // A one-cell result is already Done after two beats; pressing Play again would restart it.
+    if (!/^(Error|Done)/.test(seq[seq.length - 1])) {
       await speed(mm, 'Fast').click();
       await playButton(mm).click();
       await waitForNarration(mm, /^Done/);
@@ -198,6 +199,33 @@ test('narration: matmul (every pair, first cell beat by beat, then the end)', as
     rec[name] = seq;
   }
   compare('matmul', rec);
+});
+
+test('narration: squares (each week: picked, first steps, converged)', async ({ page }) => {
+  await page.goto('/gallery/squares/');
+  const sq = await ready(sim(page, 'The line that makes the squares smallest'));
+  const rec: Snapshot = { start: [await narration(sq)] };
+  const weeks = sq.getByRole('group', { name: 'Weeks' });
+  for (const name of (await weeks.getByRole('button').allTextContents()).map((n) => n.trim())) {
+    await button(sq, /Reset/).click();
+    await weeks.getByRole('button', { name, exact: true }).click();
+    await speed(sq, 'Slow').click();
+    const seq = [await narration(sq)];
+    for (let i = 0; i < 2; i++) {
+      await stepButton(sq).click();
+      seq.push(await narration(sq));
+    }
+    await playToEnd(sq, /converged/);
+    seq.push(await narration(sq), `log: ${await moments(sq)}`);
+    rec[name] = seq;
+  }
+  await button(sq, /Reset/).click();
+  await button(sq, 'Pick next point').click();
+  const nudged = [await narration(sq)];
+  for (let i = 0; i < 3; i++) await button(sq, /min later/).click();
+  nudged.push(await narration(sq));
+  rec['pick point 2, three nudges later'] = nudged;
+  compare('squares', rec);
 });
 
 test('narration: convolution (every preset kernel)', async ({ page }) => {

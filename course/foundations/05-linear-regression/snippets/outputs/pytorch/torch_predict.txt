@@ -1,0 +1,2 @@
+Learned: 7.15 min + 5.01 min per km + 1.20 min per pizza
+prediction has shape (1, 1) -> 20.8 minutes

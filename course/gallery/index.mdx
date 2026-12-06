@@ -21,7 +21,8 @@ They all work the same way:
 | [Same numbers, new shape](reshape/) | 12 numbers in memory, read through different shapes | [Tensors & shapes](../foundations/tensors-shapes/) |
 | [Stretch to fit](broadcast/) | Broadcasting: line up the shapes, compare, stretch, combine | [Broadcasting & matmul](../foundations/broadcasting-matmul/) |
 | [Row meets column](matmul/) | Matrix multiplication, one result cell at a time | [Broadcasting & matmul](../foundations/broadcasting-matmul/) |
+| [The line that makes the squares smallest](squares/) | Mean squared error as real squares, with draggable data | [Linear regression](../foundations/linear-regression/) |
 | [Convolution, one window at a time](convolution/) | A 3×3 kernel sliding over an image | CNNs (coming soon) |
 | [Watch a network learn](neural-network/) | A small network bending its decision boundary, live | Your first neural network (coming soon) |
 
-**Why trust the maths?** Each sim re-implements its maths in JavaScript, so the course checks it against real PyTorch on every change: optimizer steps against `torch.optim`, gradients against autograd, reshapes (and their error messages) against `torch.reshape`, broadcasting and `@` against the real operators, convolutions against `F.conv2d`, and the network against `nn.Sequential` + `BCEWithLogitsLoss`. Any number a sim's narration quotes is computed the same way.
+**Why trust the maths?** Each sim re-implements its maths in JavaScript, so the course checks it against real PyTorch on every change: optimizer steps against `torch.optim`, gradients against autograd, reshapes (and their error messages) against `torch.reshape`, broadcasting and `@` against the real operators, best-fit lines against `torch.linalg.lstsq`, convolutions against `F.conv2d`, and the network against `nn.Sequential` + `BCEWithLogitsLoss`. Any number a sim's narration quotes is computed the same way.

@@ -1,0 +1,5 @@
+deliveries (12, 2) @ w (2,) -> (12,)
+    500 m, 1 pizza(s): predicted  11.5 min, actually 11.7 min
+    800 m, 2 pizza(s): predicted  14.0 min, actually 12.7 min
+   1000 m, 1 pizza(s): predicted  14.0 min, actually 13.5 min
+loss (mean squared error): 1.02

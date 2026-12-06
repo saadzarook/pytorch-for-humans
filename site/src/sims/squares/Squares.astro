@@ -1,0 +1,56 @@
+---
+/**
+ * <Squares />: mean squared error as actual squares, with draggable data.
+ * Best-fit lines and gradient-descent steps checked against real torch.
+ */
+import SimShell from '../kit/SimShell.astro';
+import RunControls from '../kit/RunControls.astro';
+import LogPanel from '../kit/LogPanel.astro';
+import cfg from './config.json';
+
+interface Props {
+  title?: string;
+}
+const { title = 'The line that makes the squares smallest' } = Astro.props;
+---
+
+<SimShell sim="squares" title={title}>
+  <p slot="intro" class="sim-intro">
+    "Mean squared error" is not a figure of speech. Here are the squares. Press <b>Play</b> to watch
+    gradient descent shrink them, then <b>drag a dot</b> (or pick a week below) and see how hard one
+    bad delivery pulls the line.
+  </p>
+  <div class="pfh-row sim-controls" role="group" aria-label="Weeks" data-part="weeks"></div>
+  <div class="sq-box" data-part="box">
+    <canvas
+      data-part="stage"
+      tabindex="0"
+      role="img"
+      aria-label="Scatter plot of delivery minutes against distance, with the current line, the best possible line, and a square on every miss. Dots can be dragged up and down."
+    ></canvas>
+  </div>
+  <div class="pfh-row sim-controls" role="group" aria-label="Move a delivery">
+    <button type="button" class="pfh-btn" data-part="pick">Pick next point</button>
+    <button type="button" class="pfh-btn" data-part="later">▲&#xFE0E; {cfg.nudge} min later</button>
+    <button type="button" class="pfh-btn" data-part="earlier">▼&#xFE0E; {cfg.nudge} min earlier</button>
+  </div>
+  <RunControls />
+  <p class="sim-readout" data-part="readout"></p>
+  <LogPanel />
+</SimShell>
+
+<style>
+  .sq-box {
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  .sq-box canvas {
+    display: block;
+    touch-action: none; /* dragging a dot must not scroll the page */
+    cursor: grab;
+  }
+  .sq-box canvas:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+  }
+</style>

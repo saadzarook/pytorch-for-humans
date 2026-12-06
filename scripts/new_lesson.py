@@ -1,10 +1,10 @@
 """Scaffold a new lesson from templates/lesson/.
 
-    python scripts/new_lesson.py foundations 5 "Linear regression" [--slug linear-regression]
+    python scripts/new_lesson.py foundations 6 "Mini-batches" [--slug mini-batches]
 
-creates course/foundations/05-linear-regression/ with lesson.mdx, notebook.py,
+creates course/foundations/06-mini-batches/ with lesson.mdx, notebook.py,
 kernel-metadata.json and runnable stub snippets. The lesson then appears in
-the sidebar automatically (ordered by the 05- prefix) at /foundations/linear-regression/.
+the sidebar automatically (ordered by the 06- prefix) at /foundations/mini-batches/.
 """
 
 from __future__ import annotations

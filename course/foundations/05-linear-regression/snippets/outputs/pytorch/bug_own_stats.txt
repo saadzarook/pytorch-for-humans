@@ -1,0 +1,3 @@
+its own mean:   [2000.0, 3.0]  <- just the row itself
+its own spread: [nan, nan]  <- one row has no spread
+scaled by its own numbers: [[nan, nan]]

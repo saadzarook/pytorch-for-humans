@@ -1,0 +1,134 @@
+{
+  "crawl": {
+    "after10": "15.98",
+    "final": "15.95",
+    "steps": "5000"
+  },
+  "deliveries": "12",
+  "evidence": {
+    "challengePrediction": 20.774563911242016,
+    "contourKind": {
+      "bouncy": "converged",
+      "chaos": "exploded",
+      "good": "converged",
+      "one": "converged"
+    },
+    "contourSteps": {
+      "bouncy": 59,
+      "chaos": 66,
+      "good": 49,
+      "one": 2
+    },
+    "crawlBias": 0.0016,
+    "crawlFinalLoss": 15.95,
+    "crawlLr": 1e-07,
+    "crawlPizzaKnob": 0.00312,
+    "dataCopyProblems": [],
+    "errorPhrasesMissing": [],
+    "errorPhrasesNotInLesson": [],
+    "explodeLosses": [
+      436.0,
+      437000000000000.0,
+      4.55e+26,
+      4.74e+38,
+      4.93e+50,
+      5.13e+62
+    ],
+    "lesson1GoodSteps": 230,
+    "maxLrAfterValue": 0.9999999999999996,
+    "meanMinutes": 20.041666666666668,
+    "metresAreLesson1Km": true,
+    "ratioAfterValue": 1.0000000000000007,
+    "scaledExactLine": "Exact:   7.15 min + 5.01 min per km + 1.20 min per pizza",
+    "scaledLearnedLine": "Learned: 7.15 min + 5.01 min per km + 1.20 min per pizza",
+    "targetBugPrediction": 20.04,
+    "targetBugWeights": [
+      0.0,
+      0.0
+    ],
+    "torchFinalLoss": 0.815,
+    "torchLearnedLine": "Learned: 7.15 min + 5.01 min per km + 1.20 min per pizza",
+    "torchPrediction": 20.8,
+    "torchShapesLine": "weight (1, 2)  bias (1,)  knobs in total: 3",
+    "torchUnscaledEndsInf": true,
+    "unscaledPrediction": 10319.8
+  },
+  "exact": {
+    "base": "7.15",
+    "loss": "0.82",
+    "perKm": "5.01",
+    "perPizza": "1.20"
+  },
+  "exactLine": "7.15 min + 5.01 min per km + 1.20 min per pizza",
+  "exactLossValue": 0.8150869871194822,
+  "exactPredictionValue": 20.774563911061406,
+  "explode": {
+    "digits": "63",
+    "steps": "5"
+  },
+  "lesson1": {
+    "goodLr": "0.1",
+    "goodSteps": "230",
+    "maxLr": "0.168"
+  },
+  "lesson1Ratio": "36",
+  "maxSafeLr": "0.0000002",
+  "maxSafeLrValue": 1.9601414415021038e-07,
+  "meanMinutes": "20.04",
+  "prediction": "20.8",
+  "presetOutcomes": {
+    "bouncy": "converged after 59 steps",
+    "chaos": "exploded after 66 steps",
+    "good": "converged after 49 steps",
+    "one": "converged after 2 steps"
+  },
+  "presetSteps": {
+    "bouncy": "59",
+    "chaos": "66",
+    "good": "49",
+    "one": "2"
+  },
+  "presets": {
+    "bouncy": "0.9",
+    "chaos": "1.05",
+    "good": "0.1",
+    "one": "0.5"
+  },
+  "scaled": {
+    "bestB": "18.17",
+    "bestW": "4.76",
+    "mean": "2.03",
+    "spread": "0.98",
+    "x": [
+      -1.5590981059824676,
+      -1.2540571722032892,
+      -1.050696549683837,
+      -0.7456556159046585,
+      -0.5422949933852063,
+      -0.13557374834630193,
+      0.16946718543287673,
+      0.4745081192120549,
+      0.7795490529912331,
+      0.9829096755106855,
+      1.2879506092898636,
+      1.5929915430690422
+    ]
+  },
+  "scaledLoss": {
+    "after10": "5.81",
+    "final": "0.82"
+  },
+  "squares": {
+    "farW": "7.42",
+    "normalW": "4.59",
+    "share": "86"
+  },
+  "torchFinalLoss": "0.815",
+  "unscaledPrediction": "10,320",
+  "valley": {
+    "after": "1",
+    "before": "36",
+    "maxLrAfter": "1",
+    "maxLrBefore": "0.168"
+  }
+}

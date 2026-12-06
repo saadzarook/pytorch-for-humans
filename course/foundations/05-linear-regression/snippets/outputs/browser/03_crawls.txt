@@ -1,0 +1,4 @@
+loss: 435.8 at the start, 15.98 after 10 steps, 15.95 after 5000
+knob for metres: 0.00907   <- moved quickly, then stopped
+knob for pizzas: 0.00312   <- has barely left zero
+bias:            0.00160   <- same

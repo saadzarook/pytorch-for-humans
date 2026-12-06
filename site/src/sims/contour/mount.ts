@@ -25,6 +25,8 @@ export interface ContourConfig {
   yLabel: string;
   describe: string;
   presets: { id: string; label: string; lr: number }[];
+  /** Learning-rate slider range. Default [0.001, 0.25], which suits lesson 1's unscaled data. */
+  lrRange?: [number, number];
 }
 
 
@@ -418,8 +420,8 @@ export const mount: MountFn<{ data: Dataset; config: ContourConfig }> = (root, {
     loop.redraw();
   };
   const lrSlider = bindLogSlider(lrInput, part(root, 'lr-out'), {
-    min: 0.001,
-    max: 0.25,
+    min: cfg.lrRange?.[0] ?? 0.001,
+    max: cfg.lrRange?.[1] ?? 0.25,
     steps: 1000,
     value: lr,
     snap: niceLr,
