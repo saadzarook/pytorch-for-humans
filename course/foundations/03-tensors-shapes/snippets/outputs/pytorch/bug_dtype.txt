@@ -1,0 +1,2 @@
+RuntimeError: mean(): could not infer output dtype. Input dtype must be either a floating point or complex dtype. Got: Long
+fix: scores.float().mean() = 2.333

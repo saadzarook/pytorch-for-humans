@@ -11,9 +11,9 @@ ordering (URLs drop the `NN-` prefix), so reordering later is cheap.
 | # | Lesson | Tier | Status | Sims |
 | --- | --- | --- | --- | --- |
 | 1 | Gradient descent | Foundations | ✅ Published | ball, contour, optimizer race (all built) |
-| 2 | Autograd | Foundations | ✅ Written (Kaggle push pending) | backprop, both graphs (built) |
-| 3 | Tensors & shapes | Foundations | ⏭️ **Next** | reshape (new) |
-| 4 | Broadcasting & matmul | Foundations | Planned | broadcasting (new), matmul (new) |
+| 2 | Autograd | Foundations | ✅ Published (Kaggle push pending) | backprop, both graphs (built) |
+| 3 | Tensors & shapes | Foundations | ✅ Written (Kaggle push pending) | reshape (built) |
+| 4 | Broadcasting & matmul | Foundations | ⏭️ **Next** | broadcasting (new), matmul (new) |
 | 5 | Linear regression, properly | Foundations | Planned | drag-the-points (new), contour (reuse) |
 | 6 | Mini-batches & the training loop | Foundations | Planned | contour with batch size (extend) |
 | 7 | Your first neural network | Foundations | Planned | neural network (built) |
@@ -101,19 +101,21 @@ How does `loss.backward()` get them for *any* model? Scalars only; no tensor sha
 - [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public
       (`docs/LAUNCH.md` section 3, with `02-autograd` in place of `01-gradient-descent`).
 
-### 3. Tensors & shapes
+### 3. Tensors & shapes (written)
 
 **Question it answers:** what is the thing PyTorch does all its maths on, and why does every bug
 turn out to be a shape bug?
 
-- [ ] Content: creating tensors, `shape` / `dtype` / `device`, indexing and slicing, `reshape` /
-      `view` / `flatten`, `squeeze` / `unsqueeze`, NumPy ↔ torch.
-- [ ] New sim **reshape**: numbered cells flow from a 2×6 grid into 3×4, then 3×2×2, showing the
-      memory order never changes (SVG).
-- [ ] From scratch: one flat list plus a shape; write `reshape` and indexing by hand.
-- [ ] Broken: "shape '[…]' is invalid for input of size …", dtype mismatch (float vs long),
-      `view` on a non-contiguous tensor, off-by-one dimension.
-- [ ] Challenge: reshape a batch of flattened images back to (batch, height, width).
+- [x] Content: creating tensors, `shape` / `dtype` / `device`, indexing and slicing, `reshape` /
+      `view` / `flatten`, `squeeze` / `unsqueeze`, NumPy ↔ torch, shared memory and `.clone()`.
+- [x] New sim **reshape**: 12 numbers in a memory strip, read through a shape. Presets, a custom
+      shape box with `-1`, a Step-through with the index arithmetic, and rejected shapes shown
+      with PyTorch's own error text. Checked against `torch.reshape`.
+- [x] From scratch: `MiniTensor`, a flat list plus a shape and strides; `reshape` shares the list.
+- [x] Broken: invalid reshape, the silent reshape-instead-of-transpose scramble, `view` after
+      `.T`, integer dtype in `mean()`, index out of bounds, `backward()` on a non-scalar.
+- [x] Challenge: reshape two flattened photos back to (photos, rows, columns) and slice them.
+- [ ] Still to do by hand: private Kaggle push, check the rendered notebook, make it public.
 
 ### 4. Broadcasting & matmul
 

@@ -19,6 +19,7 @@ import {
 
 const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
+const TENSORS = '/foundations/tensors-shapes/';
 
 test.describe('lesson page sims', () => {
   test('sims mount lazily: none is ready before it scrolls into view', async ({ page }) => {
@@ -152,6 +153,16 @@ test.describe('autograd lesson sims', () => {
   });
 });
 
+test.describe('tensors lesson sims', () => {
+  test('the reshape sim is on the page and works there', async ({ page }) => {
+    await page.goto(TENSORS);
+    await expect(page.getByRole('region', { name: /: interactive simulation$/ })).toHaveCount(1);
+    const rs = await ready(sim(page, 'Same numbers, new shape'));
+    await button(rs, '(4, 3)').click();
+    expect(await narration(rs)).toMatch(/\(2, 6\) → \(4, 3\).*4 rows of 3/);
+  });
+});
+
 test.describe('gallery sims', () => {
   test('backprop: Back/Next walk the round, keys work, numbers match autograd', async ({ page }) => {
     await page.goto('/gallery/backprop/');
@@ -196,6 +207,43 @@ test.describe('gallery sims', () => {
     expect(await narration(bp)).toMatch(/can't reach 0/);
     for (let i = 0; i < 9; i++) await button(bp, /^(Next|Apply update)/).click();
     expect(await narration(bp)).toMatch(/branches disagree/);
+  });
+
+  test('reshape: memory never moves, the grid does, bad shapes get the real error', async ({ page }) => {
+    await page.goto('/gallery/reshape/');
+    const rs = await ready(sim(page, 'Same numbers, new shape'));
+    expect(await narration(rs)).toMatch(/^Ready/);
+    await expect(playButton(rs)).toHaveText(/Play/);
+    await expect(speed(rs, 'Slow')).toHaveAttribute('aria-pressed', 'true');
+    const stage = rs.getByRole('img', { name: /numbers in memory/ });
+    await expect(stage).toContainText('read as shape (2, 6): 2 rows of 6');
+
+    await button(rs, '(3, 4)').click();
+    expect(await narration(rs)).toMatch(/\(2, 6\) → \(3, 4\).*nothing moved.*3 rows of 4/);
+    await expect(stage).toContainText('read as shape (3, 4)');
+
+    // → steps through memory when the diagram has focus; position 4 wraps to row 1.
+    await stage.focus();
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight');
+    expect(await narration(rs)).toMatch(/Memory position 4 of 11Row 1, column 0.*4 = 1 × 4 \+ 0.*wrapped/);
+    await expect(rs.getByText('memory position 4 is at index [1, 0]')).toBeVisible();
+
+    await button(rs, '(3, -1)').click();
+    expect(await narration(rs)).toMatch(/12 ÷ 3 = 4/);
+
+    await button(rs, /5, 3/).click();
+    expect(await narration(rs)).toContain("RuntimeError: shape '[5, 3]' is invalid for input of size 12"); // facts.json badErrorText
+    await expect(stage).toContainText('(5, 3) rejected: it needs 15 numbers, there are 12');
+    expect(await moments(rs)).toMatch(/\(5, 3\).*needs 15 numbers/);
+
+    await rs.getByRole('textbox', { name: 'Your own shape' }).fill('2, -1, 3');
+    await page.keyboard.press('Enter');
+    await expect(stage).toContainText('read as shape (2, 2, 3): 2 blocks, each 2 rows of 3');
+
+    await speed(rs, 'Fast').click();
+    await playButton(rs).click();
+    await waitForNarration(rs, /Memory position 11 of 11/);
+    expect(await moments(rs)).toContain('Walked all 12 numbers in memory order');
   });
 
   test('convolution: beats, Back, interesting window, done narration from facts', async ({ page }) => {
@@ -244,7 +292,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, AUTOGRAD, '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, TENSORS, '/gallery/reshape/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

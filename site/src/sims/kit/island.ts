@@ -13,6 +13,7 @@ const registry: Record<string, () => Promise<{ mount: MountFn<any> }>> = {
   contour: () => import('../contour/mount'),
   'optimizer-race': () => import('../optimizer-race/mount'),
   backprop: () => import('../backprop/mount'),
+  reshape: () => import('../reshape/mount'),
   convolution: () => import('../convolution/mount'),
   'neural-network': () => import('../neural-network/mount'),
 };

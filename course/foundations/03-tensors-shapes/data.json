@@ -1,0 +1,124 @@
+{
+  "$comment": "Single source of truth for this lesson's data and for every claim its prose makes. facts.py computes; the claims below decide (scripts/test_snippets.py).",
+  "delivery": {
+    "x": [
+      0.5,
+      0.8,
+      1.0,
+      1.3,
+      1.5,
+      1.9,
+      2.2,
+      2.5,
+      2.8,
+      3.0,
+      3.3,
+      3.6
+    ],
+    "y": [
+      11.7,
+      11.2,
+      13.5,
+      13.0,
+      16.4,
+      17.8,
+      18.4,
+      21.9,
+      20.9,
+      23.2,
+      25.3,
+      24.7
+    ],
+    "xName": "distance",
+    "yName": "minutes"
+  },
+  "example": {
+    "$comment": "The running example: 12 numbers, and where number 7 sits in each shape.",
+    "position": 7,
+    "shapes": [
+      [
+        3,
+        4
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        2,
+        3
+      ]
+    ],
+    "names": [
+      "grid",
+      "wide",
+      "cube"
+    ]
+  },
+  "errors": {
+    "$comment": "The error text section 6 quotes in its headings. facts.py checks each appears in real output and in lesson.mdx.",
+    "shape": "shape '[5, 3]' is invalid for input of size 12",
+    "view": "view size is not compatible with input tensor's size and stride",
+    "dtype": "mean(): could not infer output dtype",
+    "index": "index 3 is out of bounds for dimension 0 with size 3",
+    "scalar": "grad can be implicitly created only for scalar outputs"
+  },
+  "claims": [
+    {
+      "id": "data-copies-match",
+      "says": "(every copy of the pizza data matches data.json and lesson 1, including the 12 x 2 deliveries table)",
+      "check": "evidence['dataCopyProblems'] == [] and evidence['deliveryMatchesLesson1'] and evidence['tablesMatch']"
+    },
+    {
+      "id": "four-shapes",
+      "says": "oven (), distance (12,), deliveries (12, 2), photos (2, 3, 4)",
+      "check": "evidence['shapesPrinted'] == ['()', '(12,)', '(12, 2)', '(2, 3, 4)']"
+    },
+    {
+      "id": "index-math",
+      "says": "[1, 3] in (3, 4), [1, 1] in (2, 6) and [1, 0, 1] in (2, 2, 3) are all memory position 7",
+      "check": "evidence['indices'] == [[1, 3], [1, 1], [1, 0, 1]] and evidence['indexMathSays7'] == 2 and evidence['miniTensorSays7'] == 3"
+    },
+    {
+      "id": "mini-tensor-matches-torch",
+      "says": "Our MiniTensor has the same strides as PyTorch and rejects (5, 3) with the same words",
+      "check": "evidence['miniStrides'] == evidence['torchStrides'] and evidence['miniErrorMatchesTorch']"
+    },
+    {
+      "id": "mini-tensor-shares-memory",
+      "says": "Change memory through one MiniTensor and the others see it",
+      "check": "evidence['miniSharedLine'].count('99') == 4"
+    },
+    {
+      "id": "numpy-and-torch-index-alike",
+      "says": "Indexing in PyTorch gives the same numbers as in NumPy",
+      "check": "evidence['numpyIndexValues'] == evidence['torchIndexValues']"
+    },
+    {
+      "id": "table-loss-matches-lesson-1",
+      "says": "The loss from the sliced table is lesson 1's final loss",
+      "check": "evidence['tableLoss'] == evidence['lesson1FinalLoss']"
+    },
+    {
+      "id": "reshape-shares-memory",
+      "says": "Changing the reshaped tensor changes the original; a clone does not",
+      "check": "evidence['sharesMemory'] == [99, 1]"
+    },
+    {
+      "id": "sim-matches-lesson",
+      "says": "The sim's (3, -1) and (5, 3) presets behave as the lesson says",
+      "check": "sim['inferred'] == '(3, 4)' and evidence['simErrorIsLessonError']"
+    },
+    {
+      "id": "reshape-is-not-transpose",
+      "says": "reshape(3, 2) and .T give different tables from the same 2 x 3",
+      "check": "evidence['reshapeVsTranspose'][0] != evidence['reshapeVsTranspose'][1] and evidence['reshapeVsTranspose'][0] == [[1, 2], [3, 4], [5, 6]]"
+    },
+    {
+      "id": "error-messages-are-real",
+      "says": "(every error message section 6 quotes appears in real PyTorch output, and the headings quote it word for word)",
+      "check": "evidence['errorPhrasesMissing'] == [] and evidence['errorPhrasesNotInLesson'] == []"
+    }
+  ]
+}

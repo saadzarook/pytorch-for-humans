@@ -7,6 +7,8 @@ import { collectErrors, pyCell, ready, runCell } from './helpers';
 
 const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
+const TENSORS = '/foundations/tensors-shapes/';
+const NL = String.fromCharCode(10);
 
 test('lesson loads nothing from other sites (works offline after load, except Pyodide)', async ({ page }) => {
   const external: string[] = [];
@@ -105,6 +107,52 @@ test('autograd: lesson text renders numbers from facts', async ({ page }) => {
   expect(main).toMatch(/after loss2\.backward\(\):\s+w\.grad = -16\.0/);
 });
 
+test('tensors: lesson loads nothing from other sites', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://127.0.0.1')) external.push(r.url());
+  });
+  await page.goto(TENSORS, { waitUntil: 'networkidle' });
+  expect(external).toEqual([]);
+});
+
+test('tensors Pyodide: MiniTensor finds 7 three ways and shares memory', async ({ page }) => {
+  await page.goto(TENSORS);
+  const out = await runCell(pyCell(page, 'A tensor is a list plus a shape'));
+  expect(out).toContain('t is (3, 4) with strides [4, 1] -> t[1, 3] = 7');
+  expect(out).toContain('cube is (2, 2, 3) with strides [6, 3, 1] -> cube[1, 0, 1] = 7');
+  expect(out).toContain("ValueError: shape '[5, 3]' is invalid for input of size 12");
+});
+
+test('tensors Pyodide: NumPy indexing cell runs', async ({ page }) => {
+  await page.goto(TENSORS);
+  const out = await runCell(pyCell(page, 'Picking things out'));
+  expect(out).toMatch(/t\[:, 0\]\s+a whole column\s+-> \[0 4 8\]\s+shape \(3,\)/);
+});
+
+test('tensors Pyodide: challenge fails as written, passes when solved', async ({ page }) => {
+  await page.goto(TENSORS);
+  const cell = pyCell(page, 'Challenge: un-squash the photos');
+  expect(await runCell(cell)).toContain('❌');
+  const editor = cell.getByRole('textbox', { name: 'Python code, editable' });
+  const code = (await editor.inputValue())
+    .replace('photos = flat' + NL, 'photos = flat.reshape(2, 3, 4)' + NL)
+    .replace('corner = None', 'corner = photos[1, 2, 3]')
+    .replace('left_edges = None' + NL, 'left_edges = photos[:, :, 0]' + NL);
+  await editor.fill(code);
+  expect(await runCell(cell)).toContain('✅');
+});
+
+test('tensors: lesson text renders numbers from facts', async ({ page }) => {
+  await page.goto(TENSORS);
+  const main = (await page.getByRole('main').textContent())!.replace(/\s+/g, ' ');
+  expect(main).toContain('Row 1, column 3 is position 1 × 4 + 3 = 7');
+  expect(main).toContain('12 numbers in 3 rows must be 4 per row');
+  expect(main).toContain('That box needs 15 numbers');
+  expect(main).toContain('so the strides are [4, 1]');
+  expect(main).toContain('a single number, 0.922');
+});
+
 test('quiz: wrong and right answers both explain themselves', async ({ page }) => {
   await page.goto(LESSON);
   const q1 = page.getByRole('region', { name: 'Quick quiz' }).getByRole('group', { name: /slope is negative/ });
@@ -126,7 +174,7 @@ test('lesson text renders numbers from facts', async ({ page }) => {
   expect(main).toMatch(/lr 1\.0\s+SGD\s+blew up at step 9/);
 });
 
-const PAGES = ['/', LESSON, AUTOGRAD, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/'];
+const PAGES = ['/', LESSON, AUTOGRAD, TENSORS, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/reshape/', '/gallery/convolution/', '/gallery/neural-network/'];
 for (const theme of ['light', 'dark'] as const) {
   for (const path of PAGES) {
     test(`375px ${theme} ${path}: no horizontal page scroll, no errors`, async ({ browser }) => {

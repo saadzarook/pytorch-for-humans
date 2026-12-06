@@ -1,0 +1,20 @@
+---
+title: Same numbers, new shape
+description: Twelve numbers sit in one row of memory. Change the shape and watch the grid rearrange while the memory stays put.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Reshape from '~/sims/reshape/Reshape.astro';
+import facts from '~/sims/reshape/facts.json';
+
+A tensor is two things: a row of numbers in memory, and a **shape** that says how to read that row. Reshaping changes the second and never touches the first. That one fact explains what `reshape`, `view` and `flatten` do, and why they cost almost nothing.
+
+<Reshape />
+
+**What to look for:** pick shapes one after another and keep an eye on the top strip. It never changes. Then press **Step**: walking along memory always moves along the *last* dimension first, and wraps when a row is full. Try **(3, -1)** (PyTorch works out the {facts.inferred[1]} for you) and **💥 (5, 3)** (it refuses, with the real error message).
+
+<Aside type="note" title="Which lesson is this from?">
+[Tensors & shapes](../../foundations/tensors-shapes/) (Foundations, lesson 3), section 3. The lesson then builds the same thing from a plain Python list.
+</Aside>
+
+**How we know it's right:** every preset, and a batch of extra shapes, is run through real `torch.reshape`. The tests check the sim produces the same layout, the same index for every memory position, the same strides, and word for word the same error message when a shape is rejected.

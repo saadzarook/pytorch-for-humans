@@ -10,9 +10,9 @@ comments where they differ.
 - [ ] Python 3.12+ with the course venv: `.venv\Scripts\activate`.
 - [ ] Locally green:
   ```powershell
-  python scripts/test_snippets.py          # expect: "45 passed, 0 failed"
-  npm ci; npm run check; npm test          # expect: 0 errors; "65 passed"
-  npm run build; npm run test:e2e          # expect: "51 passed"
+  python scripts/test_snippets.py          # expect: "68 passed, 0 failed"
+  npm ci; npm run check; npm test          # expect: 0 errors; "92 passed"
+  npm run build; npm run test:e2e          # expect: "63 passed"
   python scripts/build_notebooks.py --execute   # expect: "... included cells match the website's outputs"
   ```
 
@@ -38,8 +38,8 @@ Repo → **Actions** tab. Every push to `main` runs three workflows.
 
 ### Deploy site (`deploy-site.yml`)
 - Job **build**: `Convert notebooks for download` prints `built build/notebooks/…ipynb`;
-  `Type-check` ends `0 errors`; `Unit tests (Vitest)` shows `Test Files 5 passed`, `Tests 65 passed`;
-  `Build site` ends `12 page(s) built` and `Complete!`; `upload-pages-artifact` succeeds.
+  `Type-check` ends `0 errors`; `Unit tests (Vitest)` shows `Test Files 6 passed`, `Tests 92 passed`;
+  `Build site` ends `14 page(s) built` and `Complete!`; `upload-pages-artifact` succeeds.
 - Job **deploy**: green, with the site URL on the run summary:
   `https://saadzarook.github.io/pytorch-for-humans/`.
 - Open the URL. Check the lesson page, the **Sim gallery** in the sidebar, and that a sim plays.
@@ -47,7 +47,7 @@ Repo → **Actions** tab. Every push to `main` runs three workflows.
   `i18n` / `404` content notices.
 
 ### Test code & notebooks (`notebooks.yml`)
-- `Run snippets, lesson facts and sim golden/facts scripts` ends **`45 passed, 0 failed`**, with
+- `Run snippets, lesson facts and sim golden/facts scripts` ends **`68 passed, 0 failed`**, with
   lines like `ok … facts.py claims (12 declared in data.json)`.
 - `Convert and execute every notebook` prints one line per lesson, like **`ran pytorch-for-humans-01-gradient-descent top to
   bottom in …s; included cells match the website's outputs`**.
@@ -58,7 +58,7 @@ Repo → **Actions** tab. Every push to `main` runs three workflows.
   over yours, run `python scripts/test_snippets.py` locally, and commit.
 
 ### Browser tests (`e2e.yml`)
-- `Run browser tests` ends **`51 passed`** (takes several minutes; the Pyodide tests download
+- `Run browser tests` ends **`63 passed`** (takes several minutes; the Pyodide tests download
   Python from its CDN).
 - On failure, artifact **playwright-report** has the HTML report and traces. Open
   `playwright-report/index.html` locally to step through the failure.
