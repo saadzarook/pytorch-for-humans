@@ -1,0 +1,138 @@
+{
+  "$comment": "Single source of truth for this lesson's data and for every claim its prose makes. facts.py computes; the claims below decide (scripts/test_snippets.py).",
+  "delivery": {
+    "x": [
+      0.5,
+      0.8,
+      1.0,
+      1.3,
+      1.5,
+      1.9,
+      2.2,
+      2.5,
+      2.8,
+      3.0,
+      3.3,
+      3.6
+    ],
+    "y": [
+      11.7,
+      11.2,
+      13.5,
+      13.0,
+      16.4,
+      17.8,
+      18.4,
+      21.9,
+      20.9,
+      23.2,
+      25.3,
+      24.7
+    ],
+    "xName": "distance",
+    "yName": "minutes"
+  },
+  "menu": {
+    "$comment": "The pizza-shop menu example: 4 customers x 3 items.",
+    "orders": [
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        2
+      ],
+      [
+        0,
+        3,
+        0
+      ],
+      [
+        4,
+        1,
+        4
+      ]
+    ],
+    "prices": [
+      8.0,
+      10.0,
+      2.0
+    ],
+    "fee": 3.0
+  },
+  "errors": {
+    "$comment": "The error text section 6 quotes in its headings. facts.py checks each appears in real output and in lesson.mdx.",
+    "matmul": "mat1 and mat2 shapes cannot be multiplied (2x3 and 2x3)",
+    "broadcast": "The size of tensor a (3) must match the size of tensor b (4) at non-singleton dimension 1"
+  },
+  "claims": [
+    {
+      "id": "data-copies-match",
+      "says": "(every copy of the pizza data and of the menu matches data.json and lesson 1)",
+      "check": "evidence['dataCopyProblems'] == [] and evidence['deliveryMatchesLesson1'] and evidence['menuCopyProblems'] == []"
+    },
+    {
+      "id": "one-line-equals-loop",
+      "says": "w * distance + b gives the same answers as the loop",
+      "check": "evidence['oneLineSameAsLoop']"
+    },
+    {
+      "id": "our-rule-is-numpys-rule",
+      "says": "Our 10-line rule agrees with NumPy on every pair, including the refusal",
+      "check": "evidence['ruleDisagreements'] == [] and evidence['rulePairs'] == 6"
+    },
+    {
+      "id": "rule-matches-sim",
+      "says": "The same pairs are the sim's presets, with the same result shapes",
+      "check": "evidence['ruleShapes'] == evidence['simPresetShapes']"
+    },
+    {
+      "id": "menu-totals",
+      "says": "cost.sum(axis=1) and orders @ prices give the same four totals",
+      "check": "evidence['totalsBroadcast'] == evidence['totalsMatmul'] == evidence['totalsByHand']"
+    },
+    {
+      "id": "three-loops-equal-at",
+      "says": "Three loops and @ give the same table, the one in the sim",
+      "check": "evidence['loopsEqualAt'] and evidence['loopResult'] == sim['matmulBasic'] == evidence['torchMatmul']"
+    },
+    {
+      "id": "line-is-a-matmul",
+      "says": "table @ knobs is w * distance + b, and its loss is lesson 1's final loss",
+      "check": "evidence['numpyLineSame'] and evidence['torchLineSame'] and evidence['pizzaLoss'] == evidence['lesson1FinalLoss']"
+    },
+    {
+      "id": "linear-is-matmul-plus-broadcast",
+      "says": "layer(x) is the same as x @ W.T + b; weight is (2, 3) for 3 in, 2 out",
+      "check": "evidence['linearSame'] and evidence['linearWeightShape'] == '(2, 3)'"
+    },
+    {
+      "id": "standardise",
+      "says": "After (table - mean) / std every column has mean 0 and spread 1",
+      "check": "evidence['scaledMeans'] == [0.0, 0.0] and evidence['scaledSpreads'] == [1.0, 1.0]"
+    },
+    {
+      "id": "silent-loss",
+      "says": "The silent bug: 9 numbers instead of 3, and a loss of 8.667 instead of 0.667, the same numbers as the sim's trap",
+      "check": "evidence['silentNumbers'] == sim['trapCount'] and abs(evidence['wrongLoss'] - sim['trapWrongMean']) < 0.001 and abs(evidence['rightLoss'] - sim['trapRightMean']) < 0.001"
+    },
+    {
+      "id": "keepdim",
+      "says": "Without keepdim the rows no longer add up to 1; with it they do",
+      "check": "evidence['keepdimRight'] == [1.0, 1.0, 1.0] and evidence['keepdimWrong'] != [1.0, 1.0, 1.0]"
+    },
+    {
+      "id": "star-is-not-at",
+      "says": "* and @ give different tables from the same inputs",
+      "check": "evidence['starVsAt'][0] != evidence['starVsAt'][1]"
+    },
+    {
+      "id": "error-messages-are-real",
+      "says": "(every error message section 6 quotes appears in real PyTorch output, and the headings quote it word for word)",
+      "check": "evidence['errorPhrasesMissing'] == [] and evidence['errorPhrasesNotInLesson'] == [] and evidence['simMatmulErrorIsLessonError']"
+    }
+  ]
+}

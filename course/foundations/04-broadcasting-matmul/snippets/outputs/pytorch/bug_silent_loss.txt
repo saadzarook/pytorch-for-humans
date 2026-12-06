@@ -1,0 +1,3 @@
+diff has shape (3, 3) and 9 numbers. We wanted 3.
+wrong loss: 8.667
+right loss: 0.667  from shape (3,)

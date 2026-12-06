@@ -20,6 +20,7 @@ import {
 const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
 const TENSORS = '/foundations/tensors-shapes/';
+const BROADCAST = '/foundations/broadcasting-matmul/';
 
 test.describe('lesson page sims', () => {
   test('sims mount lazily: none is ready before it scrolls into view', async ({ page }) => {
@@ -160,6 +161,20 @@ test.describe('tensors lesson sims', () => {
     const rs = await ready(sim(page, 'Same numbers, new shape'));
     await button(rs, '(4, 3)').click();
     expect(await narration(rs)).toMatch(/\(2, 6\) → \(4, 3\).*4 rows of 3/);
+  });
+});
+
+test.describe('broadcasting lesson sims', () => {
+  test('both sims are on the page and work independently', async ({ page }) => {
+    await page.goto(BROADCAST);
+    await expect(page.getByRole('region', { name: /: interactive simulation$/ })).toHaveCount(2);
+    const bc = await ready(sim(page, 'Stretch to fit'));
+    const mm = await ready(sim(page, 'Row meets column'));
+    await button(bc, /^Next/).click();
+    expect(await narration(bc)).toMatch(/Step 2 · line up the shapes/);
+    await stepButton(mm).click();
+    expect(await narration(mm)).toMatch(/Cell 1 of 4 · beat 1/);
+    expect(await narration(bc)).toMatch(/Step 2 · line up the shapes/);
   });
 });
 
@@ -353,7 +368,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, AUTOGRAD, TENSORS, '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, TENSORS, BROADCAST, '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

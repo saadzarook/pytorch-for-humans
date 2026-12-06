@@ -1,0 +1,9 @@
+cost per item:
+[[16.  0.  2.]
+ [ 8. 10.  4.]
+ [ 0. 30.  0.]
+ [32. 10.  8.]]
+each customer's total: [18. 22. 30. 50.]
+
+ValueError: operands could not be broadcast together with shapes (4,3) (4,)
+tip as a column: (4, 1) -> cost + tip column: (4, 3)

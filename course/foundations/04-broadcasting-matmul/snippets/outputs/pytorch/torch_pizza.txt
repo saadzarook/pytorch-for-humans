@@ -1,0 +1,3 @@
+table (12, 2) @ knobs (2,) -> predicted (12,)
+same as w * distance + b? True
+loss: 0.922
