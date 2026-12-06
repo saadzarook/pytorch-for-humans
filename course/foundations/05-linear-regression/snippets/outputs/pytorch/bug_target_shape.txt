@@ -1,0 +1,4 @@
+UserWarning: Using a target size (torch.Size([12])) that is different to the input size (torch.Size([12, 1])).
+loss with mismatched shapes: 459.57   with matching shapes: 456.88
+after training, the weights are [0.0, 0.0] and every prediction is 20.04
+the average delivery time is 20.04

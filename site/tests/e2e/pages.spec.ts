@@ -9,6 +9,7 @@ const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
 const TENSORS = '/foundations/tensors-shapes/';
 const BROADCAST = '/foundations/broadcasting-matmul/';
+const REGRESSION = '/foundations/linear-regression/';
 const NL = String.fromCharCode(10);
 
 test('lesson loads nothing from other sites (works offline after load, except Pyodide)', async ({ page }) => {
@@ -200,6 +201,46 @@ test('broadcasting: lesson text renders numbers from facts', async ({ page }) =>
   expect(main).toContain('The loss is 8.667 when it should be 0.667');
 });
 
+test('regression: lesson loads nothing from other sites', async ({ page }) => {
+  const external: string[] = [];
+  page.on('request', (r) => {
+    if (!r.url().startsWith('http://127.0.0.1')) external.push(r.url());
+  });
+  await page.goto(REGRESSION, { waitUntil: 'networkidle' });
+  expect(external).toEqual([]);
+});
+
+test('regression Pyodide: unscaled data explodes, scaled data reaches the exact answer', async ({ page }) => {
+  await page.goto(REGRESSION);
+  const boom = await runCell(pyCell(page, "Lesson 1's loop, on this week's data"));
+  expect(boom).toMatch(/step 5\s+loss 5\.13e\+62/);
+  const scaled = await runCell(pyCell(page, 'Scale first, then train'));
+  expect(scaled).toContain('Learned: 7.15 min + 5.01 min per km + 1.20 min per pizza');
+  expect(scaled).toContain('Exact:   7.15 min + 5.01 min per km + 1.20 min per pizza');
+});
+
+test('regression Pyodide: challenge fails as written, passes when solved', async ({ page }) => {
+  await page.goto(REGRESSION);
+  const cell = pyCell(page, 'Challenge: when will it arrive?');
+  expect(await runCell(cell)).toContain('❌');
+  const editor = cell.getByRole('textbox', { name: 'Python code, editable' });
+  const code = (await editor.inputValue())
+    .replace('new_scaled = new_delivery', 'new_scaled = (new_delivery - mean) / spread')
+    .replace('predicted = None', 'predicted = new_scaled @ w + b');
+  await editor.fill(code);
+  expect(await runCell(cell)).toContain('✅');
+});
+
+test('regression: lesson text renders numbers from facts', async ({ page }) => {
+  await page.goto(REGRESSION);
+  const main = (await page.getByRole('main').textContent())!.replace(/\s+/g, ' ');
+  expect(main).toContain('After 5 steps the loss has 63 digits');
+  expect(main).toContain('about 36 times steeper across than along');
+  expect(main).toContain('7.15 minutes + 5.01 per km + 1.20 per pizza');
+  expect(main).toContain('About 20.8 minutes');
+  expect(main).toContain('every delivery is predicted to take 20.04 minutes');
+});
+
 test('quiz: wrong and right answers both explain themselves', async ({ page }) => {
   await page.goto(LESSON);
   const q1 = page.getByRole('region', { name: 'Quick quiz' }).getByRole('group', { name: /slope is negative/ });
@@ -221,7 +262,7 @@ test('lesson text renders numbers from facts', async ({ page }) => {
   expect(main).toMatch(/lr 1\.0\s+SGD\s+blew up at step 9/);
 });
 
-const PAGES = ['/', LESSON, AUTOGRAD, TENSORS, BROADCAST, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/squares/', '/gallery/convolution/', '/gallery/neural-network/'];
+const PAGES = ['/', LESSON, AUTOGRAD, TENSORS, BROADCAST, REGRESSION, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/squares/', '/gallery/convolution/', '/gallery/neural-network/'];
 for (const theme of ['light', 'dark'] as const) {
   for (const path of PAGES) {
     test(`375px ${theme} ${path}: no horizontal page scroll, no errors`, async ({ browser }) => {

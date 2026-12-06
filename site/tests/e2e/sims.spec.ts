@@ -21,6 +21,7 @@ const LESSON = '/foundations/gradient-descent/';
 const AUTOGRAD = '/foundations/autograd/';
 const TENSORS = '/foundations/tensors-shapes/';
 const BROADCAST = '/foundations/broadcasting-matmul/';
+const REGRESSION = '/foundations/linear-regression/';
 
 test.describe('lesson page sims', () => {
   test('sims mount lazily: none is ready before it scrolls into view', async ({ page }) => {
@@ -175,6 +176,37 @@ test.describe('broadcasting lesson sims', () => {
     await stepButton(mm).click();
     expect(await narration(mm)).toMatch(/Cell 1 of 4 · beat 1/);
     expect(await narration(bc)).toMatch(/Step 2 · line up the shapes/);
+  });
+});
+
+test.describe('regression lesson sims', () => {
+  test('before and after scaling: same learning rate, far fewer steps; one step at lr 0.5', async ({ page }) => {
+    await page.goto(REGRESSION);
+    await expect(page.getByRole('region', { name: /: interactive simulation$/ })).toHaveCount(3);
+
+    const before = await ready(sim(page, "Before: lesson 1's valley"));
+    await speed(before, 'Fast').click();
+    await button(before, 'Just right').click();
+    await playButton(before).click();
+    await waitForNarration(before, /converged/);
+    expect(await narration(before)).toContain('Converged after 230 steps'); // lesson 1 facts presetSteps.good
+
+    const after = await ready(sim(page, 'After: the same data, rescaled'));
+    await speed(after, 'Fast').click();
+    await button(after, "Lesson 1's learning rate").click();
+    await playButton(after).click();
+    await waitForNarration(after, /converged/);
+    const steps = Number((await narration(after)).match(/Converged after (\d+) steps/)![1]);
+    expect(steps).toBeLessThan(230 / 4); // facts.json presetSteps.good, checked exactly by the lesson's sims.test.ts
+
+    await button(after, 'One step').click();
+    await playButton(after).click();
+    await waitForNarration(after, /converged/);
+    expect(await narration(after)).toContain('Converged after 2 steps');
+
+    await button(after, 'Chaos mode').click();
+    await playButton(after).click();
+    await waitForNarration(after, /exploded/);
   });
 });
 
@@ -408,7 +440,7 @@ test.describe('gallery sims', () => {
 
 test('no errors on any sim page', async ({ page }) => {
   const errors = collectErrors(page);
-  for (const path of [LESSON, AUTOGRAD, TENSORS, BROADCAST, '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/squares/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
+  for (const path of [LESSON, AUTOGRAD, TENSORS, BROADCAST, REGRESSION, '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/squares/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/convolution/', '/gallery/neural-network/']) {
     await page.goto(path);
     for (const s of await page.getByRole('region', { name: /: interactive simulation$/ }).all()) await ready(s);
   }

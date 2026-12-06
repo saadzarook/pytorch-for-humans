@@ -146,7 +146,7 @@ export const mount: MountFn = (root) => {
         dot: 'One row @ one column gives a single number. This is called a <b>dot product</b>, and every cell of every matmul is one.',
         outer: 'A column @ a row gives a whole table: every pair multiplied.',
       };
-      narr.set('Done', `${aS} @ ${bS} → ${shapeText([R, C])}`, `All ${R * C} cells are filled. Each one was a row of <code>a</code> times a column of <code>b</code>, added up. The inner sizes (${preset.a.shape[1]} and ${preset.b.shape[0]}) had to match; the outer sizes (${R} and ${C}) became the result's shape. ${recap[preset.id] ?? ''}`.trim());
+      narr.set('Done', `${aS} @ ${bS} → ${shapeText([R, C])}`, `${R * C === 1 ? 'The one cell is filled. It' : `All ${R * C} cells are filled. Each one`} was a row of <code>a</code> times a column of <code>b</code>, added up. The inner sizes (${preset.a.shape[1]} and ${preset.b.shape[0]}) had to match; the outer sizes (${R} and ${C}) became the result's shape. ${recap[preset.id] ?? ''}`.trim());
       log.add(`cell ${R * C}`, `Done: <b>${aS} @ ${bS} → ${shapeText([R, C])}</b>.`);
     }
   }

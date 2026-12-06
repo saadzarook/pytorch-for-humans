@@ -14,7 +14,7 @@ The "best" line through some points is the one with the smallest **mean squared 
 **What to look for:** in a normal week no single square dominates. Pick **🚧 One awful delivery** and one square is {facts.presets.middle.largestSharePercent}% of the loss, even on the best possible line. A bad delivery in the middle mostly lifts the line. The same bad delivery at the far end (**🏔️ Awful, and far away**) *tilts* it: the slope goes from {facts.presets.normal.bestText.w} to {facts.presets.far.bestText.w} minutes per km.
 
 <Aside type="note" title="Which lesson is this from?">
-The upcoming **Linear regression, properly** lesson (Foundations, lesson 5).
+[Linear regression](../../foundations/linear-regression/) (Foundations, lesson 5), section 3.
 </Aside>
 
 **How we know it's right:** the dashed best line is checked against `torch.linalg.lstsq` for every preset, along with the loss, every miss and which square is biggest. The gradient-descent steps are checked one at a time against real `torch.optim.SGD`, and the number of steps to converge is replayed with real PyTorch.

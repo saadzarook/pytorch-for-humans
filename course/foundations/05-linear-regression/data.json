@@ -1,0 +1,211 @@
+{
+  "$comment": "Single source of truth for this lesson's data and for every claim its prose makes. facts.py computes; the claims below decide (scripts/test_snippets.py).",
+  "week": {
+    "$comment": "This lesson's 12 deliveries: lesson 1's distances (now in metres), the number of pizzas in each order, and the minutes each took.",
+    "metres": [
+      500,
+      800,
+      1000,
+      1300,
+      1500,
+      1900,
+      2200,
+      2500,
+      2800,
+      3000,
+      3300,
+      3600
+    ],
+    "pizzas": [
+      1,
+      2,
+      1,
+      3,
+      1,
+      2,
+      4,
+      1,
+      3,
+      2,
+      5,
+      2
+    ],
+    "minutes": [
+      11.7,
+      12.7,
+      13.5,
+      16.0,
+      16.4,
+      19.3,
+      22.9,
+      21.9,
+      23.9,
+      24.7,
+      31.3,
+      26.2
+    ]
+  },
+  "newDelivery": {
+    "metres": 2000,
+    "pizzas": 3
+  },
+  "delivery": {
+    "x": [
+      0.5,
+      0.8,
+      1.0,
+      1.3,
+      1.5,
+      1.9,
+      2.2,
+      2.5,
+      2.8,
+      3.0,
+      3.3,
+      3.6
+    ],
+    "y": [
+      11.7,
+      11.2,
+      13.5,
+      13.0,
+      16.4,
+      17.8,
+      18.4,
+      21.9,
+      20.9,
+      23.2,
+      25.3,
+      24.7
+    ],
+    "xName": "distance",
+    "yName": "minutes"
+  },
+  "scaledContour": {
+    "$comment": "Config for the 'after scaling' ContourSim. Its x values are lesson 1's distances, standardised by facts.py (facts.scaled.x). The view keeps w and b at the same scale on screen, so a round bowl looks round.",
+    "start": {
+      "w": 0,
+      "b": 0
+    },
+    "maxSteps": 400,
+    "view": {
+      "w": [
+        -20,
+        30
+      ],
+      "b": [
+        -2,
+        38
+      ],
+      "x": [
+        -2,
+        2
+      ],
+      "y": [
+        0,
+        30
+      ]
+    },
+    "xLabel": "distance, rescaled →",
+    "yLabel": "minutes",
+    "describe": "an average-distance delivery takes {b} min, and one 'spread' further adds {w} min",
+    "lrRange": [
+      0.01,
+      1.2
+    ],
+    "presets": [
+      {
+        "id": "good",
+        "label": "👌 Lesson 1's learning rate",
+        "lr": 0.1
+      },
+      {
+        "id": "one",
+        "label": "⚡ One step",
+        "lr": 0.5
+      },
+      {
+        "id": "bouncy",
+        "label": "🏓 Bouncy",
+        "lr": 0.9
+      },
+      {
+        "id": "chaos",
+        "label": "🔥 Chaos mode",
+        "lr": 1.05
+      }
+    ]
+  },
+  "errors": {
+    "$comment": "Error and warning text section 6 quotes. facts.py checks each appears in real output and in lesson.mdx.",
+    "dtype": "mat1 and mat2 must have the same dtype, but got Long and Float",
+    "targetSize": "Using a target size (torch.Size([12])) that is different to the input size (torch.Size([12, 1]))"
+  },
+  "claims": [
+    {
+      "id": "data-copies-match",
+      "says": "(every copy of this week's deliveries in the snippets matches data.json; the distances are lesson 1's, in metres)",
+      "check": "evidence['dataCopyProblems'] == [] and evidence['metresAreLesson1Km']"
+    },
+    {
+      "id": "unscaled-explodes",
+      "says": "With distances in metres, lesson 1's learning rate explodes within a few steps",
+      "check": "evidence['explodeLosses'][-1] > 1e50 and evidence['torchUnscaledEndsInf']"
+    },
+    {
+      "id": "tiny-lr-crawls",
+      "says": "A learning rate small enough to be safe leaves the pizza knob and the bias near zero after 5000 steps",
+      "check": "evidence['crawlLr'] < maxSafeLrValue and evidence['crawlPizzaKnob'] < 0.01 and evidence['crawlBias'] < 0.01 and evidence['crawlFinalLoss'] > 10 * exactLossValue"
+    },
+    {
+      "id": "scaled-reaches-exact",
+      "says": "After scaling, lesson 1's learning rate reaches the exact least-squares answer in 200 steps",
+      "check": "evidence['scaledLearnedLine'].replace('Learned:', '').strip() == evidence['scaledExactLine'].replace('Exact:', '').strip() == exactLine"
+    },
+    {
+      "id": "torch-reaches-exact",
+      "says": "nn.Linear + MSELoss + SGD learns the same line",
+      "check": "evidence['torchLearnedLine'].replace('Learned:', '').strip() == exactLine and abs(evidence['torchFinalLoss'] - exactLossValue) < 0.001"
+    },
+    {
+      "id": "three-knobs",
+      "says": "nn.Linear(2, 1) has a (1, 2) weight, a (1,) bias: 3 knobs",
+      "check": "evidence['torchShapesLine'] == 'weight (1, 2)  bias (1,)  knobs in total: 3'"
+    },
+    {
+      "id": "prediction-matches-exact",
+      "says": "The new delivery's prediction is what the exact line says",
+      "check": "abs(evidence['torchPrediction'] - exactPredictionValue) < 0.05 and abs(evidence['challengePrediction'] - exactPredictionValue) < 0.05"
+    },
+    {
+      "id": "unscaled-prediction-is-absurd",
+      "says": "Forgetting to scale the new input gives thousands of minutes",
+      "check": "evidence['unscaledPrediction'] > 1000"
+    },
+    {
+      "id": "target-shape-bug-learns-the-mean",
+      "says": "With mismatched target shape the model learns to predict the average for everything",
+      "check": "evidence['targetBugWeights'] == [0.0, 0.0] and abs(evidence['targetBugPrediction'] - evidence['meanMinutes']) < 0.01"
+    },
+    {
+      "id": "valley-before-is-lopsided",
+      "says": "Lesson 1's valley is about 36 times steeper across than along",
+      "check": "valley['before'] == lesson1Ratio"
+    },
+    {
+      "id": "valley-after-is-round",
+      "says": "After scaling the bowl is perfectly round: ratio 1",
+      "check": "abs(evidence['ratioAfterValue'] - 1) < 1e-9 and abs(evidence['maxLrAfterValue'] - 1) < 1e-9"
+    },
+    {
+      "id": "scaled-contour-presets",
+      "says": "0.1 converges; 0.5 lands in one step; 0.9 bounces and still converges; 1.05 explodes",
+      "check": "evidence['contourKind'] == {'good': 'converged', 'one': 'converged', 'bouncy': 'converged', 'chaos': 'exploded'} and evidence['contourSteps']['one'] == 2 and evidence['contourSteps']['good'] < evidence['lesson1GoodSteps'] / 4"
+    },
+    {
+      "id": "error-messages-are-real",
+      "says": "(every error and warning section 6 quotes appears in real PyTorch output, and in the lesson word for word)",
+      "check": "evidence['errorPhrasesMissing'] == [] and evidence['errorPhrasesNotInLesson'] == []"
+    }
+  ]
+}

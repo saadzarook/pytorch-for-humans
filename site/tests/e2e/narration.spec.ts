@@ -188,7 +188,8 @@ test('narration: matmul (every pair, first cell beat by beat, then the end)', as
       await stepButton(mm).click();
       seq.push(await narration(mm));
     }
-    if (!/^Error/.test(seq[seq.length - 1])) {
+    // A one-cell result is already Done after two beats; pressing Play again would restart it.
+    if (!/^(Error|Done)/.test(seq[seq.length - 1])) {
       await speed(mm, 'Fast').click();
       await playButton(mm).click();
       await waitForNarration(mm, /^Done/);

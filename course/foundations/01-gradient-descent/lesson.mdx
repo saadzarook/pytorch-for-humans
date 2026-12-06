@@ -238,7 +238,7 @@ So the valley is about **{facts.valley.ratio}× steeper across than along**. A s
 </details>
 
 <Aside type="note">
-That zig-zag problem is famous. Later lessons fix it properly with **feature scaling** (reshaping the bowl so it's rounder). Smarter optimizers are the other fix, and you can race them right now 👇
+That zig-zag problem is famous. [Lesson 5](../linear-regression/) fixes it properly with **feature scaling** (reshaping the bowl so it's rounder). Smarter optimizers are the other fix, and you can race them right now 👇
 </Aside>
 
 ### 🚀 Level up: smarter optimizers
@@ -372,7 +372,7 @@ PyTorch uses smaller (32-bit) numbers by default, so it blows up even sooner:
 
 <Output text={bugNanTorchOut} />
 
-**Fix:** divide the learning rate by 10 and try again. Once it stops exploding, nudge it back up. (Later you'll meet more fixes, such as normalizing your inputs.)
+**Fix:** divide the learning rate by 10 and try again. Once it stops exploding, nudge it back up. (The proper fix, scaling your inputs, is in [lesson 5](../linear-regression/).)
 
 ### 🐢 "My loss barely moves"
 
