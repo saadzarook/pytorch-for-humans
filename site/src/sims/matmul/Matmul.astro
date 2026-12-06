@@ -1,0 +1,117 @@
+---
+/**
+ * <Matmul />: matrix multiplication, one result cell at a time.
+ * Maths and PyTorch's error text checked against torch's `@`.
+ */
+import SimShell from '../kit/SimShell.astro';
+import RunControls from '../kit/RunControls.astro';
+import LogPanel from '../kit/LogPanel.astro';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Row meets column' } = Astro.props;
+---
+
+<SimShell sim="matmul" title={title}>
+  <p slot="intro" class="sim-intro">
+    <code>a @ b</code> is not cell-by-cell. Every cell of the result is a whole <b>row of a</b> meeting a
+    whole <b>column of b</b>. Press <b>Step</b>: each cell takes two beats, pick, then multiply and add.
+  </p>
+  <div class="pfh-row sim-controls" role="group" aria-label="Pairs" data-part="pairs"></div>
+  <div class="mm-scroll">
+    <svg
+      class="mm-stage"
+      data-part="stage"
+      viewBox="0 0 620 324"
+      tabindex="0"
+      role="img"
+      aria-label="Two grids of numbers, a and b, and the result grid, with the row and column being combined highlighted and the sum written underneath"
+    ></svg>
+  </div>
+  <RunControls />
+  <div class="sim-readout" data-part="readout"></div>
+  <LogPanel />
+</SimShell>
+
+<style>
+  .mm-scroll {
+    overflow-x: auto;
+  }
+  .mm-stage {
+    display: block;
+    min-width: 580px;
+    width: 100%;
+    border-radius: 0.5rem;
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  .mm-stage:focus-visible {
+    outline-color: var(--sl-color-accent);
+  }
+  .mm-stage:global(.err) {
+    outline-color: var(--sim-bad);
+  }
+  .mm-stage :global(.rule) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    dominant-baseline: central;
+  }
+  .mm-stage :global(.rule.ok) {
+    fill: var(--sim-good);
+    font-weight: 400;
+  }
+  .mm-stage :global(.rule.bad) {
+    fill: var(--sim-bad);
+  }
+  .mm-stage :global(.cap) {
+    fill: var(--sim-text-muted);
+    font-family: var(--pfh-font-mono);
+    font-size: 12px;
+    dominant-baseline: central;
+  }
+  .mm-stage :global(.cell rect) {
+    fill: var(--sim-surface);
+    stroke: var(--sim-axis);
+    stroke-width: 1.2;
+  }
+  .mm-stage :global(.cell.empty rect) {
+    fill: var(--sim-sunk);
+    stroke-dasharray: 4 3;
+  }
+  /* One thing at a time: the row, the column and the cell they make. */
+  .mm-stage :global(.cell.on rect) {
+    stroke: var(--sim-amber);
+    stroke-width: 4;
+    stroke-dasharray: none;
+  }
+  .mm-stage :global(.num) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .mm-stage :global(.cell.empty .num) {
+    fill: var(--sim-text-muted);
+    font-weight: 400;
+  }
+  .mm-stage :global(.op) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .mm-stage :global(.strip) {
+    fill: var(--sim-text);
+    font-family: var(--pfh-font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    dominant-baseline: central;
+  }
+</style>

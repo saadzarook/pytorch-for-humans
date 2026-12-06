@@ -174,7 +174,7 @@ test('lesson text renders numbers from facts', async ({ page }) => {
   expect(main).toMatch(/lr 1\.0\s+SGD\s+blew up at step 9/);
 });
 
-const PAGES = ['/', LESSON, AUTOGRAD, TENSORS, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/reshape/', '/gallery/convolution/', '/gallery/neural-network/'];
+const PAGES = ['/', LESSON, AUTOGRAD, TENSORS, '/gallery/', '/gallery/optimizer-race/', '/gallery/backprop/', '/gallery/reshape/', '/gallery/broadcast/', '/gallery/matmul/', '/gallery/convolution/', '/gallery/neural-network/'];
 for (const theme of ['light', 'dark'] as const) {
   for (const path of PAGES) {
     test(`375px ${theme} ${path}: no horizontal page scroll, no errors`, async ({ browser }) => {

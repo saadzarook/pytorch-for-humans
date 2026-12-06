@@ -1,0 +1,36 @@
+{
+  "(2, 3) @ (3, 2)": [
+    "Ready(2, 3) @ (3, 2)First the shapes. The two inner sizes (3 and 3) match, so this works, and the two outer sizes say the result will be (2, 2). Each of its 4 cells comes from one row of a and one column of b. Press Step to fill in the first one.",
+    "Cell 1 of 4 · beat 1: pickRow 0 of a, column 0 of bResult cell [0, 0] uses row 0 of a and column 0 of b. Both have 3 numbers: that is why the inner sizes had to match. Pair them up in order.",
+    "Cell 1 of 4 · beat 2: multiply and add[0, 0] = 58Multiply each pair, then add them up: 1×7 + 2×9 + 3×11 = 58.",
+    "Done(2, 3) @ (3, 2) → (2, 2)All 4 cells are filled. Each one was a row of a times a column of b, added up. The inner sizes (3 and 3) had to match; the outer sizes (2 and 2) became the result's shape.",
+    "log: cell 4Done: (2, 3) @ (3, 2) → (2, 2).cell 1First cell: row 0 of a times column 0 of b, added up, is 58."
+  ],
+  "🍕 4 deliveries at once": [
+    "Ready(4, 2) @ (2, 1)First the shapes. The two inner sizes (2 and 2) match, so this works, and the two outer sizes say the result will be (4, 1). Each of its 4 cells comes from one row of a and one column of b. Here each row of a is one delivery (its distance in km, then a 1), and b holds the two knobs: 5 minutes per km and 8 minutes of fixed time. Press Step to fill in the first one.",
+    "Cell 1 of 4 · beat 1: pickRow 0 of a, column 0 of bResult cell [0, 0] uses row 0 of a and column 0 of b. Both have 2 numbers: that is why the inner sizes had to match. Pair them up in order.",
+    "Cell 1 of 4 · beat 2: multiply and add[0, 0] = 13Multiply each pair, then add them up: 1×5 + 1×8 = 13. That is 1 km × 5 minutes per km + 8 minutes: lesson 1's line, for delivery 0.",
+    "Done(4, 2) @ (2, 1) → (4, 1)All 4 cells are filled. Each one was a row of a times a column of b, added up. The inner sizes (2 and 2) had to match; the outer sizes (4 and 1) became the result's shape. Each row of the result is one delivery's prediction: distance × 5 + 8. That is lesson 1's line, for 4 deliveries in one go.",
+    "log: cell 4Done: (4, 2) @ (2, 1) → (4, 1).cell 1First cell: row 0 of a times column 0 of b, added up, is 13."
+  ],
+  "row @ column": [
+    "Ready(1, 3) @ (3, 1)First the shapes. The two inner sizes (3 and 3) match, so this works, and the two outer sizes say the result will be (1, 1). Each of its 1 cells comes from one row of a and one column of b. Press Step to fill in the first one.",
+    "Cell 1 of 1 · beat 1: pickRow 0 of a, column 0 of bResult cell [0, 0] uses row 0 of a and column 0 of b. Both have 3 numbers: that is why the inner sizes had to match. Pair them up in order.",
+    "Done(1, 3) @ (3, 1) → (1, 1)All 1 cells are filled. Each one was a row of a times a column of b, added up. The inner sizes (3 and 3) had to match; the outer sizes (1 and 1) became the result's shape. One row @ one column gives a single number. This is called a dot product, and every cell of every matmul is one.",
+    "Cell 1 of 1 · beat 1: pickRow 0 of a, column 0 of bResult cell [0, 0] uses row 0 of a and column 0 of b. Both have 3 numbers: that is why the inner sizes had to match. Pair them up in order.",
+    "log: cell 1Done: (1, 3) @ (3, 1) → (1, 1).cell 1First cell: row 0 of a times column 0 of b, added up, is 32."
+  ],
+  "column @ row": [
+    "Ready(3, 1) @ (1, 3)First the shapes. The two inner sizes (1 and 1) match, so this works, and the two outer sizes say the result will be (3, 3). Each of its 9 cells comes from one row of a and one column of b. Press Step to fill in the first one.",
+    "Cell 1 of 9 · beat 1: pickRow 0 of a, column 0 of bResult cell [0, 0] uses row 0 of a and column 0 of b. Both have 1 number: that is why the inner sizes had to match. Pair them up in order.",
+    "Cell 1 of 9 · beat 2: multiply and add[0, 0] = 10Multiply each pair, then add them up: 1×10 = 10.",
+    "Done(3, 1) @ (1, 3) → (3, 3)All 9 cells are filled. Each one was a row of a times a column of b, added up. The inner sizes (1 and 1) had to match; the outer sizes (3 and 3) became the result's shape. A column @ a row gives a whole table: every pair multiplied.",
+    "log: cell 9Done: (3, 1) @ (1, 3) → (3, 3).cell 1First cell: row 0 of a times column 0 of b, added up, is 10."
+  ],
+  "💥 (2, 3) @ (2, 3)": [
+    "Ready(2, 3) @ (2, 3)First the shapes. The two inner sizes are 3 and 2. They are different. Press Step to see what PyTorch says.",
+    "ErrorPyTorch refusesRuntimeError: mat1 and mat2 shapes cannot be multiplied (2x3 and 2x3)A row of a has 3 numbers and a column of b has 2. They cannot be paired up, so there is nothing to compute. Note that a * b (plain cell-by-cell) would work here, because the shapes are equal. @ is a different operation.",
+    "ErrorPyTorch refusesRuntimeError: mat1 and mat2 shapes cannot be multiplied (2x3 and 2x3)A row of a has 3 numbers and a column of b has 2. They cannot be paired up, so there is nothing to compute. Note that a * b (plain cell-by-cell) would work here, because the shapes are equal. @ is a different operation.",
+    "log: refused💥 (2, 3) @ (2, 3): inner sizes 3 and 2 differ."
+  ]
+}

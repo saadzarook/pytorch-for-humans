@@ -1,0 +1,43 @@
+{
+  "table + number": [
+    "Step 1 · meet the tensors(2, 3) + ()Two tensors with different shapes: a is (2, 3) (6 numbers) and b is () (1). Cell-by-cell maths needs the shapes to match. Can PyTorch make them match? It follows one rule, and never guesses.",
+    "Step 2 · line up the shapesStart from the rightWrite the two shapes one above the other, lined up at the right-hand end, like adding numbers on paper. The shorter shape has nothing in the left-hand column(s). That gap is marked with a dot.",
+    "Step 3 · compare each columnEqual, or one of them is 1Rightmost column: 3 and nothing: a missing size counts as 1, so b stretches to 3.Next column: 2 and nothing: a missing size counts as 1, so b stretches to 2.Every column passes, so the result has shape (2, 3).",
+    "Step 4 · stretchThe smaller one stretchesPyTorch stretches b from () to (2, 3), by reusing the values it already has along every dimension of size 1. Nothing is copied: the faded cells are ghosts that point back at the real ones. Now both sides have the same shape.",
+    "Step 5 · combineNow it is plain cell-by-cell mathsSame shapes, so each cell of the result is just a + b for that cell. The highlighted one: 6 + 10 = 16."
+  ],
+  "table + row": [
+    "Step 1 · meet the tensors(2, 3) + (3,)Two tensors with different shapes: a is (2, 3) (6 numbers) and b is (3,) (3). Cell-by-cell maths needs the shapes to match. Can PyTorch make them match? It follows one rule, and never guesses.",
+    "Step 2 · line up the shapesStart from the rightWrite the two shapes one above the other, lined up at the right-hand end, like adding numbers on paper. The shorter shape has nothing in the left-hand column(s). That gap is marked with a dot.",
+    "Step 3 · compare each columnEqual, or one of them is 1Rightmost column: 3 and 3: equal, fine.Next column: 2 and nothing: a missing size counts as 1, so b stretches to 2.Every column passes, so the result has shape (2, 3).",
+    "Step 4 · stretchThe smaller one stretchesPyTorch stretches b from (3,) to (2, 3), by reusing the values it already has along every dimension of size 1. Nothing is copied: the faded cells are ghosts that point back at the real ones. Now both sides have the same shape.",
+    "Step 5 · combineNow it is plain cell-by-cell mathsSame shapes, so each cell of the result is just a + b for that cell. The highlighted one: 6 + 30 = 36."
+  ],
+  "table + column": [
+    "Step 1 · meet the tensors(2, 3) + (2, 1)Two tensors with different shapes: a is (2, 3) (6 numbers) and b is (2, 1) (2). Cell-by-cell maths needs the shapes to match. Can PyTorch make them match? It follows one rule, and never guesses.",
+    "Step 2 · line up the shapesStart from the rightWrite the two shapes one above the other, lined up at the right-hand end, like adding numbers on paper. These two have the same number of dimensions, so nothing is missing.",
+    "Step 3 · compare each columnEqual, or one of them is 1Rightmost column: 3 and 1: the 1 stretches, so b becomes 3 here.Next column: 2 and 2: equal, fine.Every column passes, so the result has shape (2, 3).",
+    "Step 4 · stretchThe smaller one stretchesPyTorch stretches b from (2, 1) to (2, 3), by reusing the values it already has along every dimension of size 1. Nothing is copied: the faded cells are ghosts that point back at the real ones. Now both sides have the same shape.",
+    "Step 5 · combineNow it is plain cell-by-cell mathsSame shapes, so each cell of the result is just a + b for that cell. The highlighted one: 6 + 200 = 206."
+  ],
+  "column + row": [
+    "Step 1 · meet the tensors(3, 1) + (1, 4)Two tensors with different shapes: a is (3, 1) (3 numbers) and b is (1, 4) (4). Cell-by-cell maths needs the shapes to match. Can PyTorch make them match? It follows one rule, and never guesses.",
+    "Step 2 · line up the shapesStart from the rightWrite the two shapes one above the other, lined up at the right-hand end, like adding numbers on paper. These two have the same number of dimensions, so nothing is missing.",
+    "Step 3 · compare each columnEqual, or one of them is 1Rightmost column: 1 and 4: the 1 stretches, so a becomes 4 here.Next column: 3 and 1: the 1 stretches, so b becomes 3 here.Every column passes, so the result has shape (3, 4).",
+    "Step 4 · stretchBoth stretchPyTorch stretches a from (3, 1) to (3, 4) and b from (1, 4) to (3, 4), by reusing the values it already has along every dimension of size 1. Nothing is copied: the faded cells are ghosts that point back at the real ones. Now both sides have the same shape.",
+    "Step 5 · combineNow it is plain cell-by-cell mathsSame shapes, so each cell of the result is just a + b for that cell. The highlighted one: 3 + 40 = 43."
+  ],
+  "🪤 row − column": [
+    "Step 1 · meet the tensors(3,) − (3, 1)Two tensors with different shapes: a is (3,) (3 numbers) and b is (3, 1) (3). Cell-by-cell maths needs the shapes to match. Can PyTorch make them match? It follows one rule, and never guesses.",
+    "Step 2 · line up the shapesStart from the rightWrite the two shapes one above the other, lined up at the right-hand end, like adding numbers on paper. The shorter shape has nothing in the left-hand column(s). That gap is marked with a dot.",
+    "Step 3 · compare each columnEqual, or one of them is 1Rightmost column: 3 and 1: the 1 stretches, so b becomes 3 here.Next column: nothing and 3: a missing size counts as 1, so a stretches to 3.Every column passes, so the result has shape (3, 3).",
+    "Step 4 · stretchBoth stretchPyTorch stretches a from (3,) to (3, 3) and b from (3, 1) to (3, 3), by reusing the values it already has along every dimension of size 1. Nothing is copied: the faded cells are ghosts that point back at the real ones. Now both sides have the same shape.",
+    "Step 5 · combineNow it is plain cell-by-cell mathsSame shapes, so each cell of the result is just a − b for that cell. The highlighted one: 6 − 7 = -1. But look at what happened. You had 3 numbers and 3 numbers, and probably wanted 3 differences. You got 9: every a against every b. No error, no warning. If this were a loss, its mean would now be wrong."
+  ],
+  "💥 (2, 3) + (2,)": [
+    "Step 1 · meet the tensors(2, 3) + (2,)Two tensors with different shapes: a is (2, 3) (6 numbers) and b is (2,) (2). Cell-by-cell maths needs the shapes to match. Can PyTorch make them match? It follows one rule, and never guesses.",
+    "Step 2 · line up the shapesStart from the rightWrite the two shapes one above the other, lined up at the right-hand end, like adding numbers on paper. The shorter shape has nothing in the left-hand column(s). That gap is marked with a dot.",
+    "Step 3 · compare each columnA clashRightmost column: 3 and 2: different, and neither is 1. ✕Next column: 2 and nothing: a missing size counts as 1, so b stretches to 2.One column fails, so there is no result. The rule is strict: sizes must be equal, or one of them must be 1.",
+    "ErrorPyTorch refusesRuntimeError: The size of tensor a (3) must match the size of tensor b (2) at non-singleton dimension 1\"Non-singleton\" means \"not 1\". The sizes 3 and 2 differ and neither is 1, so there is no sensible way to stretch one onto the other. The fix is to make your intention explicit: give b the shape (2, 1) if you meant \"one number per row\"."
+  ]
+}
